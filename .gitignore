@@ -1,0 +1,9 @@
+# secrets and runtime data never go in git
+public/api/config.php
+public/api/storage/*
+!public/api/storage/.htaccess
+!public/api/storage/.gitkeep
+node_modules/
+dist/
+*.zip
+.DS_Store

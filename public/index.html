@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FronTech VLab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%23ff4f00'/%3E%3Cpath d='M5 20h5l3-9 4 15 3-11 2 5h7' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A browser-based engineering virtual lab with a circuit simulator, oscilloscope, guided electronics experiments with auto-grading, and an Arduino-style robot simulator. Students build circuits on a grid, run them and read meters; teachers make assignment links and grade submission codes. Bangla and English interface, like Falstad, Tinkercad Circuits or a virtual lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1e21);--board:light-dark(#fbfbfa,#101113);--ink:light-dark(#111214,#eceef0);--ink2:light-dark(#4b4f56,#a9aeb5);--line:light-dark(#cfd2d6,#2c2f34);--grid:light-dark(#c4c7cc,#33373d);--wire:light-dark(#2a2d31,#c9ccd1);--accent:#ff4f00;--ok:#1f9d55;--no:#e8251a;--f:Geist,"Hind Siliguri",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
+:lang(bn) body{font-size:15.5px}
+h1,h2,h3,h4{line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink2)}.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.sm{min-height:32px;padding:0 10px;font-size:14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.primary{color:#fff}a{color:inherit}
+.btn.primary,.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:none;border-color:transparent}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input,textarea{background:var(--board);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px}
+input.bad{border-color:var(--no)}
+.muted{color:var(--ink2)}.mono,code,.code{font-family:"Geist Mono",ui-monospace,monospace}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px}.row.wrap{flex-wrap:wrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="v-elec">
+
+<style>
+.top{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand b{font-size:20px;font-weight:600;letter-spacing:-0.01em}
+.brand span{font-size:13px;opacity:.7;display:block}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav button{background:none;border:0;color:inherit;min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer;font-weight:500;opacity:.75}
+.nav button[aria-current=true]{background:var(--accent);opacity:1;color:#fff}
+.lang{background:none;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
+.userbox{display:flex;gap:8px;align-items:center}.uname{display:flex;gap:6px;align-items:center;font-size:14px;opacity:.85}.uname img{width:26px;height:26px;border-radius:50%}
+body:not([data-online="1"]) .online-only,body[data-online="1"] .offline-only{display:none}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ff4f00"/><path d="M5 20h5l3-9 4 15 3-11 2 5h7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <div><b data-i18n="appName">FronTech VLab</b><span data-i18n="tagline"></span></div>
+  </div>
+  <nav class="nav" aria-label="labs">
+    <button data-view="elec" data-i18n="tabElec"></button>
+    <button data-view="robot" data-i18n="tabRobot"></button>
+    <button data-view="teacher" data-i18n="tabTeacher" class="offline-only"></button>
+    <button data-view="portal" data-i18n="pClassroom" class="online-only"></button>
+  </nav>
+  <div id="userbox" class="userbox"></div>
+  <button class="lang" id="langbtn">English</button>
+</header>
+
+<style>
+.view{display:none}
+body.v-elec #v-elec,body.v-robot #v-robot,body.v-teacher #v-teacher{display:grid}
+#v-elec{grid-template-columns:150px minmax(0,1fr) 340px;height:calc(100vh - 62px);min-height:640px}
+.parts{background:var(--panel);border-right:1px solid var(--line);padding:12px 10px;overflow-y:auto}
+.parts h2,.side h3{font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 8px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;border:1px solid var(--line);background:var(--board);border-radius:8px;cursor:pointer;font-size:12px;line-height:1.15;min-height:72px}
+.pgrid button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.work{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.toolbar .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.toolbar label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink2)}
+.toolbar select{padding:4px 6px;font-size:14px}
+#simtime{font-family:"Geist Mono",monospace;font-size:13px;color:var(--ink2);margin-left:auto}
+.boardwrap{position:relative;min-height:0}
+#board{width:100%;height:100%;display:block;touch-action:none}
+#hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--ink2);background:color-mix(in srgb,var(--board) 85%,transparent);padding:2px 8px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px)}
+#diag{position:absolute;right:10px;top:10px;width:min(360px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:14px}
+#fmeter{position:absolute;right:10px;bottom:10px;min-width:190px;font-size:13px;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}#fmeter[hidden]{display:none}.fmh{color:#fff;font-family:var(--f);font-weight:600;margin-bottom:2px}
+#diag .dh{display:flex;justify-content:space-between;align-items:center}#diag ul{margin:8px 0 0;padding-left:18px}#diag li{margin-bottom:6px}
+.scopewrap{background:#16191c;color:#d8dde2;padding:8px 10px 10px;border-top:1px solid var(--line)}
+.scopehead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.scopehead b{font-weight:600;margin-right:6px;color:#fff}
+.scopehead label{display:flex;gap:4px;align-items:center}
+.scopehead select,.scopehead input{background:#0b100e;border-color:#33393f;color:#e6e9ec;font-size:13px;padding:3px 5px}
+.scopehead input{width:64px}
+.scopehead .btn{background:#22272b;border-color:#3a4046;color:#fff;min-height:28px;font-size:13px}
+#scope{width:100%;height:190px;display:block;border-radius:6px;margin-top:6px}
+#scoperead{font-family:"Geist Mono",monospace;font-size:12.5px;margin-top:6px;display:grid;gap:2px}
+#scoperead i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sr.muted{color:#97a0a8}
+.side{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.stabs{display:flex;border-bottom:1px solid var(--line)}
+.stabs button{flex:1;background:none;border:0;min-height:44px;cursor:pointer;font-weight:500;color:var(--ink2);border-bottom:2px solid transparent}
+.stabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.spane{overflow-y:auto;padding:12px 14px 24px}
+.spane h3{font-size:19px;color:var(--ink);margin:8px 0 6px}
+.spane h4{font-size:14px;margin:14px 0 4px;color:var(--ink2);font-weight:600}
+.spane p{margin:0 0 6px}
+.explist{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:e}
+.expbtn{width:100%;text-align:left;border:1px solid var(--line);background:var(--board);border-radius:10px;padding:10px 12px 10px 44px;cursor:pointer;position:relative;display:grid;gap:2px;counter-increment:e}
+.expbtn::before{content:counter(e);position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;display:grid;place-items:center;font-weight:600}
+.expbtn:hover{border-color:var(--accent)}
+.expbtn span{font-size:13px;color:var(--ink2);line-height:1.35}
+.steps{padding-left:20px;margin:0}.steps li{margin-bottom:6px}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
+table.dt{width:100%;border-collapse:collapse;font-size:14px}
+.dt td,.dt th{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:middle;text-align:left}
+.dt input{width:90px;padding:4px 6px}
+.dt .ok{color:var(--ok);font-weight:600}.dt .no{color:var(--no);font-weight:600}.dt small{display:block;font-weight:400;color:var(--ink2)}
+.score{margin-top:8px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.phead b{font-size:17px}
+.fields{display:grid;gap:8px}.fields label{display:grid;gap:3px;font-size:13px;color:var(--ink2)}
+.meter{margin-top:12px;background:#16191c;color:#e8ecef;border-radius:8px;padding:8px 12px;font-family:"Geist Mono",monospace;display:grid;gap:2px}
+.meter:empty{display:none}.meter div{display:flex;justify-content:space-between;gap:10px}.meter span{color:#9aa3ab}.meter b{color:#ffb38a;font-weight:500}
+@media(max-width:1100px){#v-elec{grid-template-columns:132px minmax(0,1fr) 300px}}
+@media(max-width:860px){
+  #v-elec{grid-template-columns:minmax(0,1fr);height:auto}
+  .parts{border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}.parts h2{display:none}
+  .pgrid{display:flex}.pgrid button{flex:none;width:72px}
+  .boardwrap{height:58vh}
+  .side{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+<main>
+<section id="v-elec" class="view">
+  <aside class="parts"><h2 data-i18n="parts"></h2><div class="pgrid" id="pgrid"></div></aside>
+  <div class="work">
+    <div class="toolbar">
+      <button class="btn sm" data-tool="select" data-i18n="select"></button>
+      <button class="btn sm" data-tool="wire" data-i18n="wire"></button>
+      <button class="btn sm" data-tool="delete" data-i18n="del"></button>
+      <button class="btn sm" id="rotbtn" data-i18n="rotate"></button>
+      <span class="sep"></span>
+      <button class="btn sm" id="runbtn"></button>
+      <button class="btn sm" id="resetbtn" data-i18n="reset"></button>
+      <button class="btn sm" id="diagbtn" data-i18n="diagnose"></button>
+      <span class="sep"></span>
+      <button class="btn sm" id="undobtn" data-i18n-title="undo" title="Undo">↶</button>
+      <button class="btn sm" id="redobtn" data-i18n-title="redo" title="Redo">↷</button>
+      <button class="btn sm" id="zinbtn" data-i18n-title="zoomIn" title="Zoom in">＋</button>
+      <button class="btn sm" id="zoutbtn" data-i18n-title="zoomOut" title="Zoom out">－</button>
+      <button class="btn sm" id="clearbtn" data-i18n="clear"></button>
+      <button class="btn sm needs-login" id="savebtn" data-i18n="pSave" hidden></button>
+      <label><span data-i18n="speed"></span><select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option></select></label>
+      <span id="simtime">0 s</span>
+    </div>
+    <div class="boardwrap"><canvas id="board" aria-label="circuit board"></canvas><div id="hint"></div><div id="diag" hidden></div><div id="fmeter" class="meter" hidden></div></div>
+    <div class="scopewrap">
+      <div class="scopehead">
+        <b data-i18n="scope"></b>
+        <label><span data-i18n="tdiv"></span><select id="tdiv"></select></label>
+        <label><i style="width:9px;height:9px;background:#ff6a1f;border-radius:2px;display:inline-block"></i>A <select id="vdivA"></select></label>
+        <label><i style="width:9px;height:9px;background:#2fd3e8;border-radius:2px;display:inline-block"></i>B <select id="vdivB"></select></label>
+        <label><span data-i18n="trig"></span><input id="trig" inputmode="decimal" value="0"></label>
+        <button class="btn sm" id="autoset" data-i18n="auto"></button>
+      </div>
+      <canvas id="scope" aria-label="oscilloscope"></canvas>
+      <div id="scoperead"></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="stabs" role="tablist">
+      <button role="tab" id="tab-exp" aria-selected="true" data-i18n="panelExp"></button>
+      <button role="tab" id="tab-props" aria-selected="false" data-i18n="panelProps"></button>
+    </div>
+    <div class="spane" id="exppanel"></div>
+    <div class="spane" id="props" hidden></div>
+  </aside>
+</section>
+
+<style>
+#v-robot{grid-template-columns:minmax(0,5fr) minmax(0,7fr);height:calc(100vh - 62px);min-height:640px}
+.rleft{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+.rright{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.editor{display:grid;grid-template-columns:44px minmax(0,1fr);min-height:0;background:#111316;color:#e7eaee}
+#lines{margin:0;padding:12px 8px;text-align:right;color:#5d656d;font:13.5px/1.55 "Geist Mono",monospace;overflow:hidden;user-select:none;white-space:pre}
+#code{border:0;border-radius:0;background:transparent;color:inherit;font:13.5px/1.55 "Geist Mono",monospace;padding:12px 10px;resize:none;white-space:pre;overflow:auto;tab-size:2}
+#rerr{background:#3a1210;color:#ffb4ab;font:13px/1.4 "Geist Mono",monospace;padding:8px 12px;margin:0}
+#arena{width:100%;height:100%;display:block}
+.rbottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.rbox{padding:10px 12px;min-height:0}
+.rbox h3{font-size:14px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+#serial{background:#0b100e;color:#9ff0b5;font:12.5px/1.45 "Geist Mono",monospace;height:150px;overflow:auto;margin:0;padding:8px;border-radius:6px;white-space:pre-wrap}
+#pins{font:12.5px/1.5 "Geist Mono",monospace;display:grid;gap:1px}
+#pins div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line)}#pins span{color:var(--ink2)}#pins .laps{color:var(--accent)}
+details.wiring{font-size:13px;margin-top:6px}details.wiring summary{cursor:pointer;color:var(--ink2)}
+@media(max-width:900px){#v-robot{grid-template-columns:minmax(0,1fr);height:auto}.rleft{height:70vh;border-right:0}.rright{grid-template-rows:60vh auto}.rbottom{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-robot" class="view">
+  <div class="rleft">
+    <div class="toolbar">
+      <label><span data-i18n="rExample"></span><select id="rex"></select></label>
+      <label><span data-i18n="rArena"></span><select id="rarena"></select></label>
+      <button class="btn sm" id="rrun"></button>
+      <button class="btn sm" id="rreset" data-i18n="rReset"></button>
+      <button class="btn sm needs-login" id="rsavebtn" data-i18n="pSave" hidden></button>
+    </div>
+    <div id="rasg" class="rasg" hidden></div>
+    <div class="editor"><pre id="lines" aria-hidden="true">1</pre><textarea id="code" spellcheck="false" aria-label="Arduino code"></textarea></div>
+    <pre id="rerr" hidden></pre>
+  </div>
+  <div class="rright">
+    <canvas id="arena" aria-label="robot arena"></canvas>
+    <div class="rbottom">
+      <div class="rbox"><h3 data-i18n="rSerial"></h3><pre id="serial"></pre></div>
+      <div class="rbox"><h3 data-i18n="rPins"></h3><div id="pins"></div>
+        <div class="row"><label><span data-i18n="speed"></span> <select id="rspeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+        <label><input type="checkbox" id="rtrail" checked> <span data-i18n="rTrail"></span></label></div>
+        <details class="wiring"><summary data-i18n="rWiring"></summary><p class="mono">L298N: ENA 5 · IN1 7 · IN2 8 · ENB 6 · IN3 9 · IN4 10<br>IR: A0 left · A1 centre · A2 right (black ≈ 900, white ≈ 80)<br>HC-SR04: TRIG 11 · ECHO 12 · LED 13</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#v-teacher{padding:20px 16px 40px;max-width:1100px;margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tcard h3{font-size:22px;margin-bottom:12px}
+.tcard textarea,.tcard input.code{width:100%}
+.tcard p.muted{font-size:14px;margin-top:10px}
+#v-teacher .row input.code{flex:1}
+@media(max-width:800px){#v-teacher{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<section id="v-teacher" class="view"><div id="teacher" style="display:contents"></div></section>
+
+<style>
+body.v-portal #v-portal{display:block}
+#v-portal{padding:20px 16px 48px;max-width:1180px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.auth{max-width:440px;margin:24px auto}.auth h2{font-size:24px;margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:14px}.seg button{flex:1;border:0;background:none;min-height:40px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.gbtn{display:flex;justify-content:center;min-height:44px}.or{text-align:center;color:var(--ink2);margin:12px 0;font-size:14px}
+fieldset.role{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}fieldset.role legend{font-size:13px;color:var(--ink2);margin-bottom:4px;padding:0}
+.pill{display:flex!important;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)!important;font-size:15px!important}
+.check{display:flex!important;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2)}.check input{margin-top:3px;flex:none}
+.err{color:var(--no);font-weight:500;margin:0}.small{font-size:13px}.acc{color:var(--accent)}
+.home{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}.home h2{font-size:22px}.home aside{position:sticky;top:12px}
+.sechead{margin:8px 0 10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.ccard{display:grid;gap:4px;padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);color:inherit;text-decoration:none;min-height:110px}.ccard:hover{border-color:var(--accent)}.ccard b{font-size:18px}.ccard span{font-size:14px}.ccard.arch{opacity:.55}
+form.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-bottom:16px}form.inline h3{grid-column:1/-1;font-size:17px}
+.plist{list-style:none;padding:0;margin:0;display:grid;gap:4px}.plist li{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:14px}
+.link{background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:6px 0;font:inherit;text-decoration:underline;text-decoration-color:var(--line)}
+.chead{margin-bottom:16px}.chead h1{font-size:clamp(28px,4vw,40px);margin:6px 0 4px}
+.joinbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.joinbox>div{display:grid}.joinbox b.code{font-size:26px;letter-spacing:.08em;color:var(--accent)}.joinbox input{flex:1;min-width:200px}
+.ccols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}.ccols h2{font-size:20px;margin-bottom:10px}
+.alist{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.alist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}.alist li>div:first-child{display:block}.alist li>div:first-child .muted{display:block;font-size:14px;margin-top:2px}.alist li.closed{opacity:.7}.alist .row{margin:0}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);font-weight:600;vertical-align:middle}.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-color:transparent}.tag.exam{background:var(--no);color:#fff;border-color:var(--no)}
+.mlist{list-style:none;padding:0;margin:0;display:grid;gap:2px}.mlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.mlist li span{display:grid;font-size:14px}
+.grades td,.grades th{font-size:13px;white-space:nowrap}.grades td.ok{color:var(--ok)}.grades td.no{color:var(--no)}.grades .fb{width:150px;padding:3px 6px;font-size:14px}
+.examnote{background:var(--no);color:#fff;border-radius:8px;padding:8px 10px;font-size:14px}.note{background:var(--bg);border-left:3px solid var(--accent);padding:6px 10px;border-radius:4px;font-size:14px}
+.rasg{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);flex-wrap:wrap}.rasg p{margin:2px 0}.rasg .row{margin:0}
+pre.codeview{background:#111316;color:#9ff0b5;padding:10px;border-radius:8px;max-height:300px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;font-weight:500}#toast.bad{background:var(--no);color:#fff}#toast[hidden]{display:none}
+body.exam #diagbtn,body.exam #hint{display:none}
+@media(max-width:860px){.home,.ccols{grid-template-columns:minmax(0,1fr)}.home aside{position:static}}
+</style>
+<section id="v-portal" class="view"><div id="portal"></div></section>
+</main>
+<div id="toast" hidden role="status"></div>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(10,11,13,.55);display:grid;place-items:center;padding:16px;z-index:20}
+#modal[hidden]{display:none}
+.mcard{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:calc(100vh - 32px);display:grid}
+.mbody{padding:20px 22px;overflow:auto}
+.mbody h3{font-size:22px;margin-bottom:8px}
+.mbody textarea.code{width:100%;font-size:13px}
+.report h2{font-size:28px}.report h4{margin:14px 0 4px;color:var(--ink2);font-size:14px}.report img{width:100%;border:1px solid var(--line);border-radius:8px;margin-top:10px;background:var(--board)}
+@media print{body>*:not(#modal){display:none!important}#modal{position:static;background:none;padding:0}.mcard{max-height:none;box-shadow:none}.noprint{display:none!important}}
+</style>
+<div id="modal" hidden role="dialog" aria-modal="true"><div class="mcard"><div class="mbody"></div></div></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/experiments.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/api.js"></script>
+<script src="js/logger.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

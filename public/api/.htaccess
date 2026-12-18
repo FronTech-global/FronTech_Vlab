@@ -1,0 +1,5 @@
+# Only index.php and export.php may be called from the web
+<FilesMatch "\.(sql|md|sample\.php)$|^(config|lib)\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
