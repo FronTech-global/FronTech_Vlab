@@ -1,4 +1,4 @@
--- FronTech VLab database (MySQL 5.7+ / MariaDB 10.3+)
+-- LabGhor database (MySQL 5.7+ / MariaDB 10.3+)
 -- Import this once in cPanel > phpMyAdmin > your database > Import.
 
 SET NAMES utf8mb4;

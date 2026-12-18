@@ -1,5 +1,5 @@
 <?php
-/* FronTech VLab API. Every call: /api/?a=<action>  (GET to read, POST with JSON body to change) */
+/* LabGhor API. Every call: /api/?a=<action>  (GET to read, POST with JSON body to change) */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 date_default_timezone_set(cfg('timezone', 'Asia/Dhaka'));

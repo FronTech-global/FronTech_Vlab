@@ -323,27 +323,50 @@
     if (++propTick % 6 === 0) { updateMeters(); updateScopeReadout(); $('simtime').textContent = App.sim ? VL.fmtSI(App.sim.t, 's') : '0 s'; }
     requestAnimationFrame(frame);
   }
+  // live state of every part for drawing, plus physical damage and fault detection
+  function raise(code, id, data) {
+    if (App.issues.some(x => x.code === code && x.id === id)) return;
+    App.issues.push({ code, id }); window.LOG && LOG.ev('fault', Object.assign({ code, type: id && (App.circ.comps.find(c => c.id === id) || {}).type }, data || {}));
+    if (['short', 'ledburn', 'ledreverse', 'capreverse', 'capover'].includes(code)) App.showDiag();
+  }
   function updateLive() {
-    const sim = App.sim; App.live = {};
+    const sim = App.sim; App.live = {}; let shorts = [];
     for (const e of sim.els) {
-      const k = e.c.type;
+      const k = e.c.type, p = e.c.props, id = e.c.id;
+      const v = sim.pinV(id, 0) - (VL.TYPES[k].pins.length > 1 ? sim.pinV(id, 1) : 0);
       if (k === 'LED') {
-        const i = sim.current(e);
-        if (i > 0.03 && !App.burnt.has(e.c.id)) { App.burnt.add(e.c.id); window.LOG && LOG.ev('led_burn', { i }); App.issues.push({ code: 'ledburn', id: e.c.id }); App.showDiag(); }
-        App.live[e.c.id] = { glow: App.burnt.has(e.c.id) ? 0 : Math.max(0, Math.min(1, i / 0.015)), burnt: App.burnt.has(e.c.id) };
-      } else if (k === 'SCR') App.live[e.c.id] = { on: e.st.on };
+        const i = sim.current(e), imax = +p.Imax || 0.02;
+        if (i > imax * 1.5 && !App.burnt.has(id)) { App.burnt.add(id); raise('ledburn', id, { i }); }
+        if (v < -4.8 && !App.burnt.has(id)) { App.burnt.add(id); raise('ledreverse', id, { v }); }
+        App.live[id] = { glow: App.burnt.has(id) ? 0 : Math.max(0, Math.min(1, i / imax)), burnt: App.burnt.has(id) };
+      } else if (k === 'SCR') App.live[id] = { on: e.st.on };
       else if (k === 'R') {
-        const i = sim.current(e), pw = i * i * +e.c.props.R;
-        if (pw > 0.25 && !App.issues.some(x => x.code === 'rhot' && x.id === e.c.id)) { App.issues.push({ code: 'rhot', id: e.c.id }); }
+        const i = sim.current(e), pw = i * i * +p.R, pmax = +p.Pmax || 0.25;
+        if (pw > pmax) { raise('rhot', id, { pw }); App.live[id] = { hot: pw / pmax }; }
+      } else if (k === 'C') {
+        if (p.kind === 'electrolytic' && v < -1) { raise('capreverse', id, { v }); App.live[id] = { damaged: true }; }
+        if (Math.abs(v) > (+p.Vmax || 50)) { raise('capover', id, { v }); App.live[id] = { damaged: true }; }
+      } else if (k === 'VDC') {
+        const short = e.st.cc && Math.abs(v) < Math.abs(+p.V) * 0.05;
+        App.live[id] = { cc: e.st.cc, short };
+        if (short) { shorts.push(id); raise('short', id); }
+      } else if (k === 'VAC') {
+        const i = Math.abs(sim.current(e));
+        if (i > 3) { App.live[id] = { short: true }; shorts.push(id); raise('short', id, { i }); }
       }
     }
+    const al = $('alarm');
+    if (al) { al.hidden = !shorts.length; if (shorts.length) al.textContent = t('alarmShort'); }
   }
 
   // ---------- properties & meters ----------
+  // editable properties: [key, unit, kind]; labels come from the i18n table (f_<key>)
   const FIELDS = {
-    R: [['R', 'Ω']], POT: [['R', 'Ω'], ['pos', '%', 'range']], C: [['C', 'F']], L: [['L', 'H']], VDC: [['V', 'V']],
-    VAC: [['wave', '', 'wave'], ['amp', 'V'], ['freq', 'Hz'], ['offset', 'V'], ['duty', '%'], ['delay', 's']],
-    LED: [['color', '', 'color']], Z: [['Vz', 'V']], SW: [['closed', '', 'switch']], PROBE: [['ch', '', 'ch']],
+    R: [['R', 'Ω'], ['Pmax', 'W', 'pmax']], POT: [['R', 'Ω'], ['pos', '%', 'range']],
+    C: [['C', 'F'], ['kind', '', 'ckind'], ['Vmax', 'V']], L: [['L', 'H']],
+    VDC: [['V', 'V'], ['Ilim', 'A']],
+    VAC: [['wave', '', 'wave'], ['amp', 'V'], ['freq', 'Hz'], ['offset', 'V'], ['duty', '%'], ['delay', 's'], ['Rs', 'Ω']],
+    LED: [['color', '', 'color'], ['Vf', 'V'], ['Imax', 'A']], Z: [['Vz', 'V']], SW: [['closed', '', 'switch']], PROBE: [['ch', '', 'ch']],
     OPAMP: [['A', ''], ['Vsat', 'V']], SCR: [['Igt', 'A'], ['Ih', 'A']], NPN: [['beta', '']]
   };
   const NAMES = {
@@ -363,27 +386,35 @@
     const c = App.sel.ref, f = FIELDS[c.type] || [];
     let h = `<div class="phead"><b>${nm(c.type)}</b><span class="muted">${c.id}</span></div><div class="fields">`;
     for (const [k, u, kind] of f) {
-      const v = c.props[k], id = 'f_' + k;
-      if (kind === 'wave') h += `<label>${k}<select id="${id}">${['sine', 'square', 'triangle', 'pulse', 'dc'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
-      else if (kind === 'color') h += `<label>${k}<select id="${id}">${['red', 'green', 'blue', 'yellow'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
-      else if (kind === 'ch') h += `<label>${k}<select id="${id}">${['A', 'B'].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
-      else if (kind === 'switch') h += `<label>${t('on')}/${t('off')}<button id="${id}" class="btn sm">${+v ? t('on') : t('off')}</button></label>`;
-      else if (kind === 'range') h += `<label>${k} (${u})<input id="${id}" type="range" min="1" max="100" value="${v}"></label>`;
-      else h += `<label>${k}${u ? ' (' + u + ')' : ''}<input id="${id}" inputmode="decimal" value="${typeof v === 'number' ? VL.fmtSI(v, '', 4).replace(' ', '').replace('µ', 'u') : v}"></label>`;
+      const v = c.props[k], id = 'f_' + k, lab = t('fl_' + k) !== 'fl_' + k ? t('fl_' + k) : k;
+      const opts = list => list.map(o => `<option value="${o[0]}" ${String(o[0]) === String(v) ? 'selected' : ''}>${o[1]}</option>`).join('');
+      if (kind === 'wave') h += `<label>${lab}<select id="${id}">${opts([['sine', t('w_sine')], ['square', t('w_square')], ['triangle', t('w_triangle')], ['pulse', t('w_pulse')], ['dc', 'DC']])}</select></label>`;
+      else if (kind === 'color') h += `<div class="swatches" role="radiogroup" aria-label="${lab}">${Object.entries(VL.LED_TYPES).map(([n, d]) => `<button type="button" role="radio" aria-checked="${n === v}" data-led="${n}" title="${t('led_' + n)} · ${d.Vf} V" style="--sw:${d.rgb}"><i></i><span>${t('led_' + n)}</span></button>`).join('')}</div>`;
+      else if (kind === 'ch') h += `<label>${lab}<select id="${id}">${opts([['A', 'A'], ['B', 'B']])}</select></label>`;
+      else if (kind === 'ckind') h += `<label>${lab}<select id="${id}">${opts([['ceramic', t('c_ceramic')], ['electrolytic', t('c_electrolytic')]])}</select></label>`;
+      else if (kind === 'pmax') h += `<label>${lab}<select id="${id}">${opts([[0.125, '1/8 W'], [0.25, '1/4 W'], [0.5, '1/2 W'], [1, '1 W'], [2, '2 W'], [5, '5 W']])}</select></label>`;
+      else if (kind === 'switch') h += `<label>${lab}<button id="${id}" class="btn sm">${+v ? t('on') : t('off')}</button></label>`;
+      else if (kind === 'range') h += `<label>${lab} (${u})<input id="${id}" type="range" min="1" max="100" value="${v}"></label>`;
+      else h += `<label>${lab}${u ? ' (' + u + ')' : ''}<input id="${id}" inputmode="decimal" value="${typeof v === 'number' ? VL.fmtSI(v, '', 4).replace(' ', '').replace('µ', 'u') : v}"></label>`;
     }
     h += `</div><div id="meter" class="meter"></div><div class="row"><button class="btn sm" onclick="App.rotateSel()">${t('rotate')}</button><button class="btn sm" onclick="App.deleteSel()">${t('del')}</button></div>`;
     box.innerHTML = h;
+    box.querySelectorAll('[data-led]').forEach(b => b.onclick = () => {
+      pushUndo(); c.props.color = b.dataset.led; c.props.Vf = VL.LED_TYPES[b.dataset.led].Vf;
+      window.LOG && LOG.ev('prop_change', { type: 'LED', k: 'color', v: c.props.color }); changed(true); renderProps();
+    });
     for (const [k, , kind] of f) {
       const el = $('f_' + k); if (!el) continue;
       if (kind === 'switch') el.onclick = () => { pushUndo(); c.props.closed = +c.props.closed ? 0 : 1; changed(false); };
       else el.onchange = el.oninput = () => {
         let v = el.value;
         if (!kind) { const n = VL.parseSI(v); if (!isFinite(n)) { el.classList.add('bad'); return; } el.classList.remove('bad'); v = n; }
-        else if (kind === 'range') v = +v;
+        else if (kind === 'range' || kind === 'pmax') v = +v;
         if (c.props[k] === v) return;
         if (el._u !== 1) { pushUndo(); el._u = 1; setTimeout(() => el._u = 0, 800); }
         c.props[k] = v; window.LOG && LOG.ev('prop_change', { type: c.type, k, v });
         const needRebuild = ['LED', 'Z'].includes(c.type) || (c.type === 'VAC' && k === 'freq');
+        if (needRebuild) App.burnt && App.burnt.delete(c.id);
         if (c.type === 'VAC' && k === 'freq') computeDt();
         changed(needRebuild);
         if (kind !== 'range' && document.activeElement !== el) renderProps();

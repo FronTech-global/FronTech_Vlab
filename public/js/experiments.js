@@ -247,12 +247,12 @@
   function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
   X.makeCode = function () {
     const c = X.cur, body = JSON.stringify({ v: 1, e: c.e.id, c: c.a.code, i: c.a.id, n: c.a.name, d: c.values, at: c.attempts, ts: Date.now() });
-    return 'VLAB-' + b64e(body) + '.' + hash(body + 'frontech').toString(36);
+    return 'VLAB-' + b64e(body) + '.' + hash(body + 'labghor').toString(36);
   };
   X.readCode = function (code) {
     try {
       const m = code.trim().match(/^VLAB-([A-Za-z0-9_-]+)\.([a-z0-9]+)$/); if (!m) return null;
-      const body = b64d(m[1]); if (hash(body + 'frontech').toString(36) !== m[2]) return null;
+      const body = b64d(m[1]); if (hash(body + 'labghor').toString(36) !== m[2]) return null;
       return JSON.parse(body);
     } catch (e) { return null; }
   };
@@ -280,7 +280,7 @@
     const today = new Date(), d = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
     const rows = e.fields.map(f => `<tr><td>${P(f.label)}</td><td>${escapeHtml(values[f.k] ?? '—')} ${f.unit}</td><td>${res[f.k].ok ? '✓' : '✗'}</td></tr>`).join('');
     const txt = [P(e.title), c.a ? `${c.a.name} (${c.a.id})` : '', d, '', t('objective') + ': ' + P(e.objective), t('yourValues') + ': ' + e.show(p), '', ...e.fields.map(f => `${P(f.label)}: ${values[f.k] ?? '—'} ${f.unit}`), '', t('score') + ': ' + res._score + '%'].join('\n');
-    modal(`<div class="report"><h2>${P(e.title)}</h2><p class="muted">${c.a ? escapeHtml(c.a.name) + ' · ' + escapeHtml(c.a.id) + ' · ' : ''}${d} · FronTech VLab</p>
+    modal(`<div class="report"><h2>${P(e.title)}</h2><p class="muted">${c.a ? escapeHtml(c.a.name) + ' · ' + escapeHtml(c.a.id) + ' · ' : ''}${d} · ${(window.APP_CONFIG || {}).name || 'LabGhor'}</p>
       <h4>${t('objective')}</h4><p>${P(e.objective)}</p><h4>${t('yourValues')}</h4><p class="mono">${e.show(p)}</p>
       ${board ? `<img alt="circuit" src="${board}">` : ''}${scope ? `<img alt="oscilloscope" src="${scope}">` : ''}
       <h4>${t('dataTable')}</h4><table class="dt"><tbody>${rows}</tbody></table><p class="score">${t('score')}: <b>${res._score}%</b></p>

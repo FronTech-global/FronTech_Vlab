@@ -1,8 +1,8 @@
 /* Bangla / English strings */
 (function () {
   const S = {
-    appName: ['FronTech VLab', 'FronTech VLab'],
-    tagline: ['বাংলাদেশের সিলেবাসে ইঞ্জিনিয়ারিং ভার্চুয়াল ল্যাব', 'Engineering virtual lab for the Bangladesh syllabus'],
+    appName: [(window.APP_CONFIG || {}).nameBn || 'ল্যাবঘর', (window.APP_CONFIG || {}).name || 'LabGhor'],
+    tagline: [(window.APP_CONFIG || {}).taglineBn || '', (window.APP_CONFIG || {}).taglineEn || ''],
     tabElec: ['ইলেকট্রনিক্স ল্যাব', 'Electronics lab'],
     tabRobot: ['রোবোটিক্স ল্যাব', 'Robotics lab'],
     tabTeacher: ['শিক্ষক', 'Teacher'],
@@ -25,9 +25,9 @@
     d_noground: ['গ্রাউন্ড নেই। একটা গ্রাউন্ড (⏚) যোগ করুন, না হলে ভোল্টেজ মাপার রেফারেন্স থাকে না।', 'No ground. Add a ground (⏚) so voltages have a reference.'],
     d_openpin: ['এই যন্ত্রাংশের একটা পিন কোথাও লাগানো নেই (খোলা)। তার দিয়ে যুক্ত করুন।', 'A pin of this part is not connected. Wire it up.'],
     d_shortsrc: ['সোর্সের দুই প্রান্ত সরাসরি জোড়া (শর্ট সার্কিট)। আসল ল্যাবে এতে সোর্স নষ্ট হতো।', 'The source terminals are shorted together. In a real lab this would damage the supply.'],
-    d_singular: ['সার্কিট সমাধান করা যাচ্ছে না। সাধারণত দুইটা ভোল্টেজ সোর্স সমান্তরালে বা শুধু ক্যাপাসিটর দিয়ে আটকানো নোড থাকলে এটা হয়।', 'The circuit cannot be solved. Usually two voltage sources in parallel, or a node held only by capacitors.'],
+    d_singular: ['সার্কিট সমাধান করা যাচ্ছে না। সাধারণত অ্যামিটার সরাসরি সোর্সের দুই প্রান্তে লাগালে (শর্ট সার্কিট), বা দুইটা ভোল্টেজ সোর্স সমান্তরালে থাকলে এটা হয়।', 'The circuit cannot be solved. Usually an ammeter placed straight across a source (a short circuit), or two voltage sources in parallel.'],
     d_ledburn: ['LED-এ কারেন্ট ৩০ mA-এর বেশি, আসল LED পুড়ে যেত। সিরিজে রেজিস্টর দিন (যেমন ৩৩০ Ω)।', 'LED current is above 30 mA; a real LED would burn. Add a series resistor (e.g. 330 Ω).'],
-    d_rhot: ['রেজিস্টরে পাওয়ার ০.২৫ W-এর বেশি, সাধারণ ১/৪ W রেজিস্টর গরম হয়ে যাবে।', 'Resistor dissipates more than 0.25 W; a standard 1/4 W resistor would overheat.'],
+    d_rhot: ['রেজিস্টরে পাওয়ার তার রেটিংয়ের বেশি, আসল রেজিস্টর গরম হয়ে পুড়ে যেতে পারে। বেশি ওয়াটের রেজিস্টর নিন বা কারেন্ট কমান।', 'The resistor dissipates more than its power rating and would overheat. Use a higher-wattage part or reduce the current.'],
     d_noprobe: ['অসিলোস্কোপে কিছু দেখতে চাইলে প্রোব A বা B কোনো নোডে বসান।', 'Place probe A or B on a node to see it on the oscilloscope.'],
     expList: ['গাইডেড এক্সপেরিমেন্ট', 'Guided experiments'],
     back: ['← তালিকা', '← List'], objective: ['উদ্দেশ্য', 'Objective'], procedure: ['কার্যপ্রণালী', 'Procedure'], dataTable: ['ডেটা টেবিল', 'Data table'],
@@ -52,7 +52,21 @@
     rSerial: ['সিরিয়াল মনিটর', 'Serial monitor'], rPins: ['পিন ও সেন্সর', 'Pins & sensors'], rWiring: ['রোবটের ওয়্যারিং', 'Robot wiring'],
     rLap: ['ল্যাপ', 'Lap'], rTrail: ['পথ দেখান', 'Show trail'], rCrash: ['ধাক্কা লেগেছে!', 'Crashed!'],
     sample: ['নমুনা মান — নিজের মাপা মান বসান', 'Sample values — enter your own readings'],
-    on: ['চালু', 'On'], off: ['বন্ধ', 'Off']
+    on: ['চালু', 'On'], off: ['বন্ধ', 'Off'],
+    alarmShort: ['শর্ট সার্কিট! সাপ্লাই কারেন্ট লিমিটে চলে গেছে', 'Short circuit! The supply has hit its current limit'],
+    d_short: ['শর্ট সার্কিট: সোর্সের দুই প্রান্ত প্রায় শূন্য রোধের পথে জোড়া। বেঞ্চ সাপ্লাই কারেন্ট লিমিটে (CC মোড) চলে গেছে, ভোল্টেজ প্রায় শূন্য। কোন তার বা যন্ত্রাংশ সোর্সকে সরাসরি জুড়েছে খুঁজে দেখুন।', 'Short circuit: the source terminals are joined through almost zero resistance. The bench supply has dropped into current limit (CC mode) with nearly zero volts. Find the wire or part bridging the source.'],
+    d_ledreverse: ['LED উল্টো লাগানো এবং উল্টো ভোল্টেজ ৫ V ছাড়িয়েছে। আসল LED এতে নষ্ট হয়। LED ঘুরিয়ে লাগান (লম্বা পা বা অ্যানোড + দিকে)।', 'The LED is reversed and its reverse voltage is above 5 V, which damages a real LED. Turn it round (anode, the long leg, to +).'],
+    d_capreverse: ['ইলেক্ট্রোলাইটিক ক্যাপাসিটর উল্টো পোলারিটিতে লাগানো। আসল ক্যাপাসিটর গরম হয়ে ফুলে যেতে বা ফেটে যেতে পারে। + চিহ্ন বেশি ভোল্টেজের দিকে দিন।', 'The electrolytic capacitor is reverse-biased. A real one can overheat, bulge or burst. Put the + side towards the higher voltage.'],
+    d_capover: ['ক্যাপাসিটরের ভোল্টেজ তার রেটিং ছাড়িয়েছে। বেশি ভোল্টেজ রেটিংয়ের ক্যাপাসিটর নিন।', 'The capacitor voltage exceeds its rating. Use a higher-voltage part.'],
+    fl_R: ['রেজিস্ট্যান্স', 'Resistance'], fl_Pmax: ['পাওয়ার রেটিং', 'Power rating'], fl_pos: ['নবের অবস্থান', 'Wiper position'], fl_C: ['ক্যাপাসিট্যান্স', 'Capacitance'],
+    fl_kind: ['ধরন', 'Type'], fl_Vmax: ['ভোল্টেজ রেটিং', 'Voltage rating'], fl_L: ['ইন্ডাকট্যান্স', 'Inductance'], fl_V: ['ভোল্টেজ', 'Voltage'], fl_Ilim: ['কারেন্ট লিমিট', 'Current limit'],
+    fl_wave: ['তরঙ্গের ধরন', 'Waveform'], fl_amp: ['অ্যাম্প্লিচিউড (পিক)', 'Amplitude (peak)'], fl_freq: ['কম্পাঙ্ক', 'Frequency'], fl_offset: ['DC অফসেট', 'DC offset'], fl_duty: ['ডিউটি সাইকেল', 'Duty cycle'],
+    fl_delay: ['শুরুর দেরি', 'Start delay'], fl_Rs: ['আউটপুট রোধ', 'Output resistance'], fl_color: ['রঙ', 'Colour'], fl_Vf: ['ফরোয়ার্ড ভোল্টেজ (20 mA)', 'Forward voltage (20 mA)'], fl_Imax: ['সর্বোচ্চ কারেন্ট', 'Max current'],
+    fl_Vz: ['জেনার ভোল্টেজ', 'Zener voltage'], fl_closed: ['সুইচ', 'Switch'], fl_ch: ['চ্যানেল', 'Channel'], fl_A: ['ওপেন-লুপ গেইন', 'Open-loop gain'], fl_Vsat: ['স্যাচুরেশন ভোল্টেজ', 'Saturation voltage'],
+    fl_Igt: ['গেট ট্রিগার কারেন্ট', 'Gate trigger current'], fl_Ih: ['হোল্ডিং কারেন্ট', 'Holding current'], fl_beta: ['কারেন্ট গেইন (β)', 'Current gain (β)'],
+    w_sine: ['সাইন', 'Sine'], w_square: ['স্কয়ার', 'Square'], w_triangle: ['ত্রিভুজ', 'Triangle'], w_pulse: ['পালস', 'Pulse'],
+    c_ceramic: ['সিরামিক (পোলারিটি নেই)', 'Ceramic (non-polar)'], c_electrolytic: ['ইলেক্ট্রোলাইটিক (+/−)', 'Electrolytic (+/−)'],
+    led_red: ['লাল', 'Red'], led_orange: ['কমলা', 'Orange'], led_yellow: ['হলুদ', 'Yellow'], led_green: ['সবুজ', 'Green'], led_blue: ['নীল', 'Blue'], led_white: ['সাদা', 'White'], led_ir: ['ইনফ্রারেড', 'Infrared']
   };
   let lang = 'bn';
   try { lang = localStorage.getItem('vlab.lang') || 'bn'; } catch (e) {}

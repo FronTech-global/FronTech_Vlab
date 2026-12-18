@@ -1,4 +1,4 @@
-/* FronTech VLab — circuit simulation engine.
+/* LabGhor — circuit simulation engine.
    Modified nodal analysis, backward-Euler transient, Newton iteration for
    non-linear parts. Plain JS, runs in the browser and in Node (for tests). */
 (function (root) {

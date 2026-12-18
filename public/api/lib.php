@@ -45,7 +45,7 @@ function fail(string $error, int $code = 400, string $message = ''): void { repl
 
 function start_session(): void {
   $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-  session_name('vlabsid');
+  session_name('lgsid');
   session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
   ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
   session_start();

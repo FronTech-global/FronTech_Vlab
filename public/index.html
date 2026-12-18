@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FronTech VLab</title>
+<title>LabGhor · ল্যাবঘর</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='8' fill='%23ff4f00'/%3E%3Cpath d='M5 20h5l3-9 4 15 3-11 2 5h7' stroke='white' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A browser-based engineering virtual lab with a circuit simulator, oscilloscope, guided electronics experiments with auto-grading, and an Arduino-style robot simulator. Students build circuits on a grid, run them and read meters; teachers make assignment links and grade submission codes. Bangla and English interface, like Falstad, Tinkercad Circuits or a virtual lab.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1e21);--board:light-dark(#fbfbfa,#101113);--ink:light-dark(#111214,#eceef0);--ink2:light-dark(#4b4f56,#a9aeb5);--line:light-dark(#cfd2d6,#2c2f34);--grid:light-dark(#c4c7cc,#33373d);--wire:light-dark(#2a2d31,#c9ccd1);--accent:#ff4f00;--ok:#1f9d55;--no:#e8251a;--f:Geist,"Hind Siliguri",system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1e21);--board:light-dark(#fbfbfa,#101113);--ink:light-dark(#111214,#eceef0);--ink2:light-dark(#4b4f56,#a9aeb5);--line:light-dark(#cfd2d6,#2c2f34);--grid:light-dark(#c4c7cc,#33373d);--wire:light-dark(#2a2d31,#c9ccd1);--accent:#ff4f00;--ok:#1f9d55;--no:#e8251a;--f:Geist,"Hind Siliguri",system-ui,sans-serif;--fd:"Baloo Da 2","Hind Siliguri",Geist,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip}
 :lang(bn) body{font-size:15.5px}
-h1,h2,h3,h4{line-height:1.15;margin:0}
+h1,h2,h3,h4{line-height:1.15;margin:0;font-family:var(--fd);font-weight:700;letter-spacing:-.005em}
 button,input,select,textarea{font:inherit;color:inherit}
 .btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--ink2)}.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -37,10 +37,10 @@ input.bad{border-color:var(--no)}
 .top{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{flex:none}
-.brand b{font-size:20px;font-weight:600;letter-spacing:-0.01em}
+.brand b{font-family:var(--fd);font-size:24px;font-weight:800;letter-spacing:-0.01em;line-height:1}
 .brand span{font-size:13px;opacity:.7;display:block}
 .nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.nav button{background:none;border:0;color:inherit;min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer;font-weight:500;opacity:.75}
+.nav button{background:none;border:0;color:inherit;min-height:40px;padding:0 14px;border-radius:8px;cursor:pointer;font-family:var(--fd);font-size:17px;font-weight:600;opacity:.75}
 .nav button[aria-current=true]{background:var(--accent);opacity:1;color:#fff}
 .lang{background:none;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer}
 .userbox{display:flex;gap:8px;align-items:center}.uname{display:flex;gap:6px;align-items:center;font-size:14px;opacity:.85}.uname img{width:26px;height:26px;border-radius:50%}
@@ -49,7 +49,7 @@ body:not([data-online="1"]) .online-only,body[data-online="1"] .offline-only{dis
 <header class="top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ff4f00"/><path d="M5 20h5l3-9 4 15 3-11 2 5h7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    <div><b data-i18n="appName">FronTech VLab</b><span data-i18n="tagline"></span></div>
+    <div><b data-i18n="appName">ল্যাবঘর</b><span data-i18n="tagline"></span></div>
   </div>
   <nav class="nav" aria-label="labs">
     <button data-view="elec" data-i18n="tabElec"></button>
@@ -81,6 +81,8 @@ body.v-elec #v-elec,body.v-robot #v-robot,body.v-teacher #v-teacher{display:grid
 #hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--ink2);background:color-mix(in srgb,var(--board) 85%,transparent);padding:2px 8px;border-radius:6px;pointer-events:none;max-width:calc(100% - 20px)}
 #diag{position:absolute;right:10px;top:10px;width:min(360px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:14px}
 #fmeter{position:absolute;right:10px;bottom:10px;min-width:190px;font-size:13px;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.25)}#fmeter[hidden]{display:none}.fmh{color:#fff;font-family:var(--f);font-weight:600;margin-bottom:2px}
+#alarm{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#e8251a;color:#fff;font-weight:700;padding:8px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(232,37,26,.45);animation:pulse 1s infinite alternate}#alarm[hidden]{display:none}@keyframes pulse{to{box-shadow:0 0 0 8px rgba(232,37,26,.15)}}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}.swatches button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--board);border-radius:999px;padding:4px 10px 4px 6px;cursor:pointer;font-size:13px;min-height:32px}.swatches i{width:16px;height:16px;border-radius:50%;background:var(--sw);box-shadow:0 0 8px var(--sw)}.swatches button[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 #diag .dh{display:flex;justify-content:space-between;align-items:center}#diag ul{margin:8px 0 0;padding-left:18px}#diag li{margin-bottom:6px}
 .scopewrap{background:#16191c;color:#d8dde2;padding:8px 10px 10px;border-top:1px solid var(--line)}
 .scopehead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
@@ -149,7 +151,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:14px}
       <label><span data-i18n="speed"></span><select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option></select></label>
       <span id="simtime">0 s</span>
     </div>
-    <div class="boardwrap"><canvas id="board" aria-label="circuit board"></canvas><div id="hint"></div><div id="diag" hidden></div><div id="fmeter" class="meter" hidden></div></div>
+    <div class="boardwrap"><canvas id="board" aria-label="circuit board"></canvas><div id="hint"></div><div id="diag" hidden></div><div id="fmeter" class="meter" hidden></div><div id="alarm" role="alert" hidden></div></div>
     <div class="scopewrap">
       <div class="scopehead">
         <b data-i18n="scope"></b>
