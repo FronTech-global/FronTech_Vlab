@@ -84,17 +84,30 @@ body.v-elec #v-elec,body.v-robot #v-robot,body.v-teacher #v-teacher{display:grid
 #alarm{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#e8251a;color:#fff;font-weight:700;padding:8px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(232,37,26,.45);animation:pulse 1s infinite alternate}#alarm[hidden]{display:none}@keyframes pulse{to{box-shadow:0 0 0 8px rgba(232,37,26,.15)}}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}.swatches button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--board);border-radius:999px;padding:4px 10px 4px 6px;cursor:pointer;font-size:13px;min-height:32px}.swatches i{width:16px;height:16px;border-radius:50%;background:var(--sw);box-shadow:0 0 8px var(--sw)}.swatches button[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 #diag .dh{display:flex;justify-content:space-between;align-items:center}#diag ul{margin:8px 0 0;padding-left:18px}#diag li{margin-bottom:6px}
-.scopewrap{background:#16191c;color:#d8dde2;padding:8px 10px 10px;border-top:1px solid var(--line)}
-.scopehead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
-.scopehead b{font-weight:600;margin-right:6px;color:#fff}
-.scopehead label{display:flex;gap:4px;align-items:center}
-.scopehead select,.scopehead input{background:#0b100e;border-color:#33393f;color:#e6e9ec;font-size:13px;padding:3px 5px}
-.scopehead input{width:64px}
-.scopehead .btn{background:#22272b;border-color:#3a4046;color:#fff;min-height:28px;font-size:13px}
-#scope{width:100%;height:190px;display:block;border-radius:6px;margin-top:6px}
-#scoperead{font-family:"Geist Mono",monospace;font-size:12.5px;margin-top:6px;display:grid;gap:2px}
+.scopewrap{background:var(--bg);padding:8px 10px 10px;border-top:1px solid var(--line)}
+.dso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;background:linear-gradient(#2b2f34,#202327);border-radius:14px;padding:10px 12px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.25);color:#dfe5ea}
+.dso-top{display:flex;align-items:baseline;gap:10px;margin:0 0 6px 2px;font-size:12px;color:#9aa3ab}.dso-top b{font-family:"Geist Mono",monospace;color:#e9edf0;letter-spacing:.08em;font-size:13px}
+.dso-screenrow{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px}
+.dso-bezel{background:#101214;border-radius:8px;padding:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+#scope{width:100%;height:200px;display:block;border-radius:4px}
+.softkeys{display:grid;gap:6px;align-content:start}
+.sk{min-height:34px;border-radius:6px;border:1px solid #121416;background:linear-gradient(#4a5057,#383d43);color:#f2f4f6;font-size:11px;line-height:1.1;cursor:pointer;box-shadow:0 2px 0 #15171a;font-weight:600}
+.sk:active{transform:translateY(1px);box-shadow:none}.sk.amber{background:linear-gradient(#d59a2a,#b07818)}.sk.run[aria-pressed=true]{background:linear-gradient(#2fa85a,#22813f)}.sk.run[aria-pressed=false]{background:linear-gradient(#c8473c,#9c2f27)}.sk[aria-pressed=true]:not(.run){outline:2px solid #6fb7ff}
+.dso-panel{display:grid;grid-template-columns:repeat(4,auto);gap:4px 12px;align-items:start;background:#1a1d20;border-radius:10px;padding:8px 10px}
+.dso-panel section{display:grid;justify-items:center;gap:4px}.dso-panel h5{margin:0;font:600 11px Geist,sans-serif;color:#9aa3ab;text-transform:none;display:flex;gap:4px;align-items:center;min-height:22px}
+.kn{display:grid;justify-items:center;gap:2px}.kv{font:500 11px "Geist Mono",monospace;color:#e6eaee;white-space:nowrap}
+.knob{--a:0deg;width:54px;height:54px;border-radius:50%;border:0;cursor:grab;background:radial-gradient(circle at 35% 30%,#6a7078,#2e3237 60%,#1c1f22);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.2);position:relative;touch-action:none}
+.knob::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#f2f4f6;transform-origin:50% 21px;transform:rotate(var(--a))}
+.knob.big{width:66px;height:66px}.knob.big::after{transform-origin:50% 27px;height:16px}
+.knob.small{width:34px;height:34px}.knob.small::after{top:4px;height:9px;transform-origin:50% 13px}
+.ch1 .knob:not(.small){box-shadow:0 0 0 3px #f2d42e,0 3px 6px rgba(0,0,0,.6)}.ch2 .knob:not(.small){box-shadow:0 0 0 3px #39d98a,0 3px 6px rgba(0,0,0,.6)}
+.chbtn{width:26px;height:22px;border-radius:5px;border:0;font:700 12px "Geist Mono",monospace;cursor:pointer;background:#3a3f45;color:#888}
+.ch1 .chbtn[aria-pressed=true]{background:#f2d42e;color:#111}.ch2 .chbtn[aria-pressed=true]{background:#39d98a;color:#111}
+.cpl{height:22px;border-radius:5px;border:1px solid #444a50;background:#2a2e33;color:#9aa3ab;font:600 10px Geist,sans-serif;cursor:pointer;padding:0 5px}.cpl[aria-pressed=true]{background:#6fb7ff;color:#08223a;border-color:#6fb7ff}
+#scoperead{font-family:"Geist Mono",monospace;font-size:12px;margin-top:6px;display:grid;gap:2px;color:var(--ink2)}
 #scoperead i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.sr.muted{color:#97a0a8}
+@media(max-width:1250px){.dso{grid-template-columns:minmax(0,1fr)}.dso-panel{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.dso-screenrow{grid-template-columns:minmax(0,1fr)}.softkeys{grid-template-columns:repeat(5,1fr)}.knob{width:44px;height:44px}.knob::after{transform-origin:50% 16px}.knob.big{width:50px;height:50px}.knob.big::after{transform-origin:50% 19px}}
 .side{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .stabs{display:flex;border-bottom:1px solid var(--line)}
 .stabs button{flex:1;background:none;border:0;min-height:44px;cursor:pointer;font-weight:500;color:var(--ink2);border-bottom:2px solid transparent}
@@ -153,15 +166,31 @@ table.dt{width:100%;border-collapse:collapse;font-size:14px}
     </div>
     <div class="boardwrap"><canvas id="board" aria-label="circuit board"></canvas><div id="hint"></div><div id="diag" hidden></div><div id="fmeter" class="meter" hidden></div><div id="alarm" role="alert" hidden></div></div>
     <div class="scopewrap">
-      <div class="scopehead">
-        <b data-i18n="scope"></b>
-        <label><span data-i18n="tdiv"></span><select id="tdiv"></select></label>
-        <label><i style="width:9px;height:9px;background:#ff6a1f;border-radius:2px;display:inline-block"></i>A <select id="vdivA"></select></label>
-        <label><i style="width:9px;height:9px;background:#2fd3e8;border-radius:2px;display:inline-block"></i>B <select id="vdivB"></select></label>
-        <label><span data-i18n="trig"></span><input id="trig" inputmode="decimal" value="0"></label>
-        <button class="btn sm" id="autoset" data-i18n="auto"></button>
+      <div class="dso" aria-label="oscilloscope">
+        <div class="dso-left">
+          <div class="dso-top"><b>DSO-2C</b><span>Digital Storage Oscilloscope · 2 CH</span></div>
+          <div class="dso-screenrow">
+            <div class="dso-bezel"><canvas id="scope" aria-label="oscilloscope screen"></canvas></div>
+            <div class="softkeys">
+              <button id="sk-auto" class="sk amber">Auto<br>Scale</button>
+              <button id="sk-run" class="sk run">Run</button>
+              <button id="sk-single" class="sk">Single</button>
+              <button id="sk-meas" class="sk">Meas</button>
+              <button id="sk-slope" class="sk" aria-label="trigger slope">↑</button>
+            </div>
+          </div>
+        </div>
+        <div class="dso-panel">
+          <section><h5>Horizontal</h5><div class="kn"><button class="knob big" data-k="tdiv" aria-label="time per division"></button><span class="kv"></span></div></section>
+          <section class="ch1"><h5><button id="ch1" class="chbtn">1</button><button id="ac1" class="cpl">AC</button></h5>
+            <div class="kn"><button class="knob" data-k="vA" aria-label="channel 1 volts per division"></button><span class="kv"></span></div>
+            <div class="kn sm"><button class="knob small" data-k="posA" aria-label="channel 1 position"></button><span class="kv"></span></div></section>
+          <section class="ch2"><h5><button id="ch2" class="chbtn">2</button><button id="ac2" class="cpl">AC</button></h5>
+            <div class="kn"><button class="knob" data-k="vB" aria-label="channel 2 volts per division"></button><span class="kv"></span></div>
+            <div class="kn sm"><button class="knob small" data-k="posB" aria-label="channel 2 position"></button><span class="kv"></span></div></section>
+          <section><h5>Trigger</h5><div class="kn"><button class="knob" data-k="trig" aria-label="trigger level"></button><span class="kv"></span></div></section>
+        </div>
       </div>
-      <canvas id="scope" aria-label="oscilloscope"></canvas>
       <div id="scoperead"></div>
     </div>
   </div>

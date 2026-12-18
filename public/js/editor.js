@@ -447,7 +447,7 @@
   function updateScopeReadout() {
     const L = SCOPE.S.last, box = $('scoperead'); if (!box) return;
     const f = (s, col, name) => s ? `<div class="sr"><i style="background:${col}"></i><b>${name}</b> ${t('vmax')} ${VL.fmtSI(s.max, 'V')} · ${t('vmin')} ${VL.fmtSI(s.min, 'V')} · Vpp ${VL.fmtSI(s.pp, 'V')} · ${t('vavg')} ${VL.fmtSI(s.avg, 'V')} · RMS ${VL.fmtSI(s.rms, 'V')} · ${t('freq')} ${isFinite(s.f) ? VL.fmtSI(s.f, 'Hz') : '—'}</div>` : '';
-    box.innerHTML = L ? f(L.a, '#ff6a1f', 'A') + f(L.b, '#2fd3e8', 'B') : `<div class="sr muted">${t('d_noprobe')}</div>`;
+    box.innerHTML = L ? f(L.a, SCOPE.COL.a, 'A') + f(L.b, SCOPE.COL.b, 'B') : `<div class="sr muted">${t('d_noprobe')}</div>`;
   }
 
   // ---------- diagnosis ----------
@@ -482,15 +482,13 @@
     App.circ = JSON.parse(JSON.stringify(circ)); App.nextId = 1;
     for (const c of App.circ.comps) { const n = parseInt(String(c.id).replace(/\D/g, '')) || 0; App.nextId = Math.max(App.nextId, n + 1); }
     App.sel = null; App.undoStack = []; App.redoStack = [];
+    SCOPE.S.frozen = false; SCOPE.S.posA = SCOPE.S.posB = 0; SCOPE.S.acA = SCOPE.S.acB = false;
     if (opts && opts.scope) Object.assign(SCOPE.S, opts.scope);
     syncScopeUI(); rebuildSim(); App.userView = false; App.fit(); renderProps(); App.dirty = true;
     $('diag').hidden = true; App.flagged = null;
   };
 
-  function syncScopeUI() {
-    const S = SCOPE.S;
-    $('tdiv').value = S.tdiv; $('vdivA').value = S.vA; $('vdivB').value = S.vB; $('trig').value = S.trig;
-  }
+  function syncScopeUI() { SCOPE.syncUI(); }
   App.syncScopeUI = syncScopeUI;
 
   App.initEditor = function () {
@@ -512,17 +510,11 @@
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); App.redo(); }
       else if (e.key === ' ') { e.preventDefault(); App.setRunning(!App.running); }
     });
-    // scope controls
-    const opt = (arr, unit) => arr.map(v => `<option value="${v}">${VL.fmtSI(v, unit)}</option>`).join('');
-    $('tdiv').innerHTML = opt(SCOPE.TDIV, 's'); $('vdivA').innerHTML = opt(SCOPE.VDIV, 'V'); $('vdivB').innerHTML = opt(SCOPE.VDIV, 'V');
-    $('tdiv').onchange = e => { SCOPE.S.tdiv = +e.target.value; computeDt(); SCOPE.clear(); };
-    $('vdivA').onchange = e => SCOPE.S.vA = +e.target.value;
-    $('vdivB').onchange = e => SCOPE.S.vB = +e.target.value;
-    $('trig').onchange = e => { const v = VL.parseSI(e.target.value); if (isFinite(v)) SCOPE.S.trig = v; };
-    $('autoset').onclick = () => {
+    // oscilloscope front panel
+    SCOPE.initUI(() => {
       const src = App.circ.comps.find(c => c.type === 'VAC' && c.props.wave !== 'dc');
-      SCOPE.autoset(src ? +src.props.freq : null); computeDt(); syncScopeUI();
-    };
+      SCOPE.autoset(src ? +src.props.freq : null); computeDt();
+    });
     syncScopeUI();
     new ResizeObserver(() => { App.dirty = true; if (!App.userView) App.fit(); }).observe(cv);
     requestAnimationFrame(frame);

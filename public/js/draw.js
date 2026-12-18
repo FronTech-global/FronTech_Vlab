@@ -7,7 +7,7 @@
     PROBE: [-0.7, -1.6, 0.7, 0.1], OPAMP: [-2, -1.8, 2, 1.8], SCR: [-2, -0.8, 2, 2], NPN: [-2, -2, 1.2, 2]
   };
   const LEDC = new Proxy({}, { get: (_, k) => (VL.LED_TYPES[k] || VL.LED_TYPES.red).rgb });
-  const PROBEC = { A: '#ff4f00', B: '#00b3c7' };
+  const PROBEC = { A: '#e0b800', B: '#1fbf6a' }; // channel 1 yellow, channel 2 green, as on the scope
 
   function line(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
 
