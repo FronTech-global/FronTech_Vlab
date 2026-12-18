@@ -3,7 +3,7 @@ global.I18N = { t: k => k, pick: o => o.en, lang: 'en' };
 global.document = { getElementById: () => null, body: { classList: { contains: () => false } } };
 global.requestAnimationFrame = () => {};
 require('../public/js/robot.js');
-const src = require('fs').readFileSync('public/js/robot.js', 'utf8');
+const src = require('fs').readFileSync(require('path').join(__dirname, '../public/js/robot.js'), 'utf8');
 // pull example code by evaluating EX via translate on known snippets
 const exs = [...src.matchAll(/code:\n`([\s\S]*?)` \}/g)].map(m => m[1]);
 console.log('examples', exs.length);

@@ -8,14 +8,14 @@
 
   // Component library: pins in local grid units (before rotation)
   const TYPES = {
-    R:     { pins: [[-2, 0], [2, 0]], props: { R: 1000 } },
+    R:     { pins: [[-2, 0], [2, 0]], props: { R: 1000, Pmax: 0.25 } },
     POT:   { pins: [[-2, 0], [2, 0]], props: { R: 10000, pos: 50 } },
-    C:     { pins: [[-2, 0], [2, 0]], props: { C: 1e-6 } },
+    C:     { pins: [[-2, 0], [2, 0]], props: { C: 1e-6, kind: 'ceramic', Vmax: 50 } },
     L:     { pins: [[-2, 0], [2, 0]], props: { L: 0.01 } },
-    VDC:   { pins: [[0, -2], [0, 2]], props: { V: 5 } },
-    VAC:   { pins: [[0, -2], [0, 2]], props: { wave: 'sine', amp: 5, freq: 50, offset: 0, duty: 50, delay: 0 } },
+    VDC:   { pins: [[0, -2], [0, 2]], props: { V: 5, Ilim: 1 } },
+    VAC:   { pins: [[0, -2], [0, 2]], props: { wave: 'sine', amp: 5, freq: 50, offset: 0, duty: 50, delay: 0, Rs: 0 } },
     D:     { pins: [[-2, 0], [2, 0]], props: {} },
-    LED:   { pins: [[-2, 0], [2, 0]], props: { color: 'red' } },
+    LED:   { pins: [[-2, 0], [2, 0]], props: { color: 'red', Vf: 1.8, Imax: 0.02 } },
     Z:     { pins: [[-2, 0], [2, 0]], props: { Vz: 5.1 } },
     SW:    { pins: [[-2, 0], [2, 0]], props: { closed: 1 } },
     AM:    { pins: [[-2, 0], [2, 0]], props: {} },
@@ -110,9 +110,9 @@
     }
     return (+p.offset || 0) + p.amp * s;
   }
-  function lexp(a) { return a > 40 ? Math.exp(40) * (1 + a - 40) : Math.exp(a); }
-  function pnjlim(vnew, vold, nvt) {
-    const vcrit = nvt * Math.log(nvt / (Math.SQRT2 * 1e-14));
+  function lexp(a) { return a > 80 ? Math.exp(80) * (1 + a - 80) : Math.exp(a); }
+  function pnjlim(vnew, vold, nvt, Is) {
+    const vcrit = nvt * Math.log(nvt / (Math.SQRT2 * (Is || 1e-14)));
     if (vnew > vcrit && Math.abs(vnew - vold) > 2 * nvt) {
       if (vold > 0) { const arg = 1 + (vnew - vold) / nvt; vnew = arg > 0 ? vold + nvt * Math.log(arg) : vcrit; }
       else vnew = nvt * Math.log(vnew / nvt);
@@ -130,11 +130,24 @@
     }
     return [I, G + 1e-12];
   }
-  const LED_MODEL = { red: { Is: 1e-18, n: 2 }, green: { Is: 1e-21, n: 2 }, blue: { Is: 1e-26, n: 2 }, yellow: { Is: 4e-19, n: 2 } };
+  // LED forward voltage at 20 mA, typical datasheet values (5 mm, standard brightness)
+  const LED_TYPES = {
+    red:    { Vf: 1.8, rgb: '#ff2d20', nm: 630 },
+    orange: { Vf: 2.0, rgb: '#ff7a00', nm: 605 },
+    yellow: { Vf: 2.1, rgb: '#ffd000', nm: 590 },
+    green:  { Vf: 2.2, rgb: '#2bd34a', nm: 570 },
+    blue:   { Vf: 3.0, rgb: '#2f7bff', nm: 470 },
+    white:  { Vf: 3.1, rgb: '#f4f7ff', nm: 0 },
+    ir:     { Vf: 1.2, rgb: '#7a1f6b', nm: 940 }
+  };
   function diodeModel(c) {
-    if (c.type === 'LED') return Object.assign({}, LED_MODEL[c.props.color] || LED_MODEL.red);
+    if (c.type === 'LED') {
+      // pick Is so that the LED drops exactly Vf at 20 mA; LEDs break down in reverse at about 5 V
+      const n = 2, Vf = +c.props.Vf || (LED_TYPES[c.props.color] || LED_TYPES.red).Vf;
+      return { Is: 0.02 / Math.expm1(Vf / (n * VT)), n, Vz: 5, Ibv: 1e-3, nb: 1 };
+    }
     if (c.type === 'Z') return { Is: 1e-14, n: 1, Vz: +c.props.Vz, Ibv: 1e-3, nb: 1 };
-    return { Is: 1e-14, n: 1 };
+    return { Is: 1e-14, n: 1 }; // silicon rectifier, about 0.7 V at 10 mA
   }
 
   // ---------- linear solver ----------
@@ -172,8 +185,9 @@
       const ns = net.compNodes[c.id];
       const e = { c, ns, st: {} };
       if (c.type === 'VDC' || c.type === 'VAC' || c.type === 'AM' || c.type === 'OPAMP') e.br = nn + nb++;
-      if (c.type === 'C') e.st.v = 0;
-      if (c.type === 'L') e.st.i = 0;
+      if (c.type === 'C') { e.st.v = 0; e.st.v1 = 0; }
+      if (c.type === 'L') { e.st.i = 0; e.st.i1 = 0; }
+      if (c.type === 'VDC') { e.st.cc = false; e.st.ccI = 0; }
       if (['D', 'LED', 'Z'].includes(c.type)) { e.m = diodeModel(c); e.st.vd = 0; }
       if (c.type === 'SCR') { e.st.on = false; e.st.vak = 0; e.st.vgk = 0; }
       if (c.type === 'NPN') { e.st.vbe = 0; e.st.vbc = 0; }
@@ -203,18 +217,21 @@
     function stampDiode(e, na, nk, xv, m, key) {
       const nvt = m.n * VT;
       let vd = V(xv, na) - V(xv, nk);
-      vd = pnjlim(vd, e.st[key], nvt);
+      const raw = vd;
+      vd = pnjlim(vd, e.st[key], nvt, m.Is);
       if (m.Vz && vd < -m.Vz) { // limit steps deep into breakdown
         const old = e.st[key];
         if (vd < old - 0.1 && old < -m.Vz + 0.5) vd = Math.max(vd, old - 0.1);
       }
       e.st[key + 'L'] = vd;
+      if (Math.abs(vd - raw) > 1e-6) limited = true; // junction step was clamped: not converged yet
       const [I, G] = diodeIG(vd, m);
       g(na, nk, G); isrc(na, nk, I - G * vd);
     }
 
+    let limited = false;
     function stampAll(xv, dt, t) {
-      A.fill(0); b.fill(0);
+      A.fill(0); b.fill(0); limited = false;
       for (let i = 0; i < nn; i++) A[i * N + i] += 1e-12; // gmin
       for (const e of els) {
         const p = e.c.props, [n1, n2, n3] = e.ns;
@@ -222,10 +239,29 @@
           case 'R': g(n1, n2, 1 / Math.max(+p.R, 1e-6)); break;
           case 'POT': g(n1, n2, 1 / Math.max(+p.R * (+p.pos || 50) / 100, 1e-3)); break;
           case 'SW': g(n1, n2, +p.closed ? 1e3 : 1e-9); break;
-          case 'C': { const G = +p.C / dt; g(n1, n2, G); isrc(n1, n2, -G * e.st.v); break; }
-          case 'L': { const G = dt / +p.L; g(n1, n2, G); isrc(n1, n2, e.st.i); break; }
-          case 'VDC': vsrc(e, n1, n2, +p.V); break;
-          case 'VAC': vsrc(e, n1, n2, srcValue(p, t)); break;
+          case 'C': {
+            // second-order backward difference (Gear-2); first step after a reset uses backward Euler
+            const C = +p.C;
+            if (e.st.bdf2 && e.st.h === dt) { const G = 1.5 * C / dt; g(n1, n2, G); isrc(n1, n2, -(C / dt) * (2 * e.st.v - 0.5 * e.st.v1)); }
+            else { const G = C / dt; g(n1, n2, G); isrc(n1, n2, -G * e.st.v); }
+            break;
+          }
+          case 'L': {
+            const L = +p.L;
+            if (e.st.bdf2 && e.st.h === dt) { g(n1, n2, dt / (1.5 * L)); isrc(n1, n2, (2 * e.st.i - 0.5 * e.st.i1) / 1.5); }
+            else { g(n1, n2, dt / L); isrc(n1, n2, e.st.i); }
+            break;
+          }
+          case 'VDC':
+            if (e.st.cc) { // constant-current mode: the supply holds its current limit
+              const k = e.br; if (n1 > 0) { A[r(n1) * N + k] += 1; } if (n2 > 0) { A[r(n2) * N + k] -= 1; } A[k * N + k] = 1; b[k] = e.st.ccI;
+            } else vsrc(e, n1, n2, +p.V);
+            break;
+          case 'VAC': {
+            vsrc(e, n1, n2, srcValue(p, t));
+            const Rs = +p.Rs || 0; if (Rs > 0) A[e.br * N + e.br] -= Rs; // output resistance: V(+) - V(-) = Vs - Rs*I
+            break;
+          }
           case 'AM': vsrc(e, n1, n2, 0); break;
           case 'D': case 'LED': case 'Z': stampDiode(e, n1, n2, xv, e.m, 'vd'); break;
           case 'OPAMP': {
@@ -246,8 +282,10 @@
           }
           case 'NPN': { // Ebers-Moll (transport form)
             const Is = 1e-14, bf = +p.beta || 100, br = 1;
-            let vbe = pnjlim(V(xv, n1) - V(xv, n3), e.st.vbe, VT);
-            let vbc = pnjlim(V(xv, n1) - V(xv, n2), e.st.vbc, VT);
+            const rbe = V(xv, n1) - V(xv, n3), rbc = V(xv, n1) - V(xv, n2);
+            let vbe = pnjlim(rbe, e.st.vbe, VT);
+            let vbc = pnjlim(rbc, e.st.vbc, VT);
+            if (Math.abs(vbe - rbe) > 1e-6 || Math.abs(vbc - rbc) > 1e-6) limited = true;
             e.st.vbeL = vbe; e.st.vbcL = vbc;
             const ebe = lexp(vbe / VT), ebc = lexp(vbc / VT);
             const If = Is * (ebe - 1), Ir = Is * (ebc - 1);
@@ -283,7 +321,7 @@
       const t = sim.t + dt;
       let xn = Float64Array.from(x);
       let conv = false;
-      for (let it = 0; it < 60; it++) {
+      for (let it = 0; it < 120; it++) {
         stampAll(xn, dt, t);
         const sol = Float64Array.from(b);
         const Ac = A; // solve in place (A is rebuilt each iteration)
@@ -297,16 +335,32 @@
           if (e.st.vakL !== undefined) e.st.vak = e.st.vakL;
           if (e.st.vbeL !== undefined) { e.st.vbe = e.st.vbeL; e.st.vbc = e.st.vbcL; }
         }
+        // bench supply: switch between constant voltage and constant current
+        let modeChange = false;
+        for (const e of els) {
+          if (e.c.type !== 'VDC') continue;
+          const lim = Math.abs(+e.c.props.Ilim || 0); if (!lim) { e.st.cc = false; continue; }
+          const k = e.br, vout = V(sol, e.ns[0]) - V(sol, e.ns[1]), Vset = +e.c.props.V;
+          if (!e.st.cc && Math.abs(sol[k]) > lim * 1.0001) { e.st.cc = true; e.st.ccI = Math.sign(sol[k]) * lim; modeChange = true; }
+          else if (e.st.cc && Math.abs(vout) > Math.abs(Vset) + 1e-9 && Math.sign(vout) === Math.sign(Vset || 1)) { e.st.cc = false; modeChange = true; }
+        }
         xn = sol;
-        if (maxd < 1e-6 + 1e-5 * Math.abs(sol[0] || 0)) { conv = true; break; }
+        if (!modeChange && !limited && maxd < 1e-6 + 1e-5 * Math.abs(sol[0] || 0)) { conv = true; break; }
       }
       x = xn; sim.t = t;
       // update reactive states & latches
       for (const e of els) {
         const p = e.c.props, [n1, n2, n3] = e.ns;
         const vab = V(x, n1) - V(x, n2);
-        if (e.c.type === 'C') { e.st.i = (+p.C / dt) * (vab - e.st.v); e.st.v = vab; }
-        if (e.c.type === 'L') { e.st.i = e.st.i + (dt / +p.L) * vab; }
+        if (e.c.type === 'C') {
+          const C = +p.C;
+          e.st.i = (e.st.bdf2 && e.st.h === dt) ? (C / dt) * (1.5 * vab - 2 * e.st.v + 0.5 * e.st.v1) : (C / dt) * (vab - e.st.v);
+          e.st.v1 = e.st.v; e.st.v = vab; e.st.bdf2 = true; e.st.h = dt;
+        }
+        if (e.c.type === 'L') {
+          const L = +p.L, inew = (e.st.bdf2 && e.st.h === dt) ? (dt / (1.5 * L)) * vab + (2 * e.st.i - 0.5 * e.st.i1) / 1.5 : e.st.i + (dt / L) * vab;
+          e.st.i1 = e.st.i; e.st.i = inew; e.st.bdf2 = true; e.st.h = dt;
+        }
         if (e.c.type === 'SCR') {
           const vgk = V(x, n3) - V(x, n2), ig = diodeIG(vgk, { Is: 1e-14, n: 1 })[0];
           const iak = e.st.on ? diodeIG(vab, { Is: 1e-12, n: 1.5 })[0] : vab * 1e-8;
@@ -372,6 +426,6 @@
     return v.toExponential(2) + ' ' + unit;
   }
 
-  const api = { TYPES, rotPt, pinPos, buildNetlist, createSim, runHeadless, srcValue, parseSI, fmtSI, key };
+  const api = { TYPES, LED_TYPES, rotPt, pinPos, buildNetlist, createSim, runHeadless, srcValue, parseSI, fmtSI, key };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.VL = api;
 })(typeof window !== 'undefined' ? window : globalThis);

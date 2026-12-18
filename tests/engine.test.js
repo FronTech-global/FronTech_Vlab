@@ -109,3 +109,58 @@ function check(name, got, exp, tol) {
 }
 const nl = VL.buildNetlist({ comps: [C('R', 0, 0)], wires: [] });
 console.log('warnings for lone resistor', JSON.stringify(nl.warnings));
+
+// ---------- added physics checks ----------
+// 9) Bench supply current limit: 5 V into 0.01 ohm -> supply enters constant-current mode at 1 A
+{
+  const src = C('VDC', 0, 0, 0, { V: 5, Ilim: 1 });
+  const r = C('R', 2, -2, 0, { R: 0.01 });
+  const g = C('GND', 0, 2);
+  const circ = { comps: [src, r, g], wires: [W(4, -2, 4, 2), W(0, 2, 4, 2)] };
+  const sim = VL.createSim(circ); sim.step(1e-4); sim.step(1e-4);
+  const e = sim.elById(src.id);
+  console.log('short: CC mode', e.st.cc, 'current', sim.current(e).toFixed(4), 'V', sim.pinV(src.id, 0).toFixed(4));
+  check('supply current limit', Math.abs(sim.current(sim.elById(r.id))), 1, 1e-3);
+}
+// 10) LED forward voltage matches datasheet at 20 mA for every colour
+for (const col of Object.keys(VL.LED_TYPES)) {
+  const Vf = VL.LED_TYPES[col].Vf, Rr = 100, Vs = Vf + 0.02 * Rr; // exactly 20 mA if LED drops Vf
+  const src = C('VDC', 0, 0, 0, { V: Vs, Ilim: 2 });
+  const r = C('R', 2, -2, 0, { R: Rr });
+  const led = C('LED', 6, -2, 0, { color: col, Vf });
+  const g = C('GND', 0, 2);
+  const sim = VL.createSim({ comps: [src, r, led, g], wires: [W(8, -2, 8, 2), W(0, 2, 8, 2)] });
+  sim.step(1e-4); sim.step(1e-4);
+  check('LED ' + col + ' 20 mA', sim.current(sim.elById(led.id)), 0.02, 0.01);
+}
+// 11) LED reverse breakdown near 5 V
+{
+  const src = C('VDC', 0, 0, 0, { V: 9 });
+  const r = C('R', 2, -2, 0, { R: 1000 });
+  const led = C('LED', 6, -2, 2, { color: 'red' }); // rotated 180: cathode on the + side
+  const g = C('GND', 0, 2);
+  const sim = VL.createSim({ comps: [src, r, led, g], wires: [W(8, -2, 8, 2), W(0, 2, 8, 2)] });
+  for (let i = 0; i < 5; i++) sim.step(1e-4);
+  const vled = sim.pinV(led.id, 1) - sim.pinV(led.id, 0);
+  check('LED reverse breakdown', vled, 5.0, 0.08);
+}
+// 12) Function generator 50 ohm output into 50 ohm load halves the amplitude
+{
+  const src = C('VAC', 0, 0, 0, { amp: 2, freq: 1000, Rs: 50 });
+  const r = C('R', 2, 0, 1, { R: 50 });
+  const g = C('GND', 0, 2);
+  const circ = { comps: [src, C('R', 2, -2, 0, { R: 1e-3 }), C('R', 4, 0, 1, { R: 50 }), g], wires: [W(0, 2, 4, 2)] };
+  const out = VL.runHeadless(circ, { tEnd: 0.003, dt: 1e-6, record: [{ name: 'v', fn: s => s.pinV(circ.comps[2].id, 0) }] });
+  check('50 ohm source into 50 ohm', Math.max(...out.v), 1.0, 0.01);
+}
+// 13) Waveform shape: RC low-pass of a 1 kHz square wave follows the exact exponential
+{
+  const Rr = 1000, Cc = 1e-7, tau = Rr * Cc;
+  const src = C('VAC', 0, 0, 0, { wave: 'square', amp: 1, offset: 1, freq: 1000 });
+  const r = C('R', 2, -2, 0, { R: Rr }), c = C('C', 4, 0, 1, { C: Cc }), g = C('GND', 0, 2);
+  const circ = { comps: [src, r, c, g], wires: [W(0, 2, 4, 2)] };
+  const dt = 1e-6, out = VL.runHeadless(circ, { tEnd: 0.0005, dt, record: [{ name: 'v', fn: s => s.pinV(c.id, 0) }] });
+  let worst = 0; out.v.forEach((v, i) => { const t = (i + 1) * dt; if (t > 0.00049) return; worst = Math.max(worst, Math.abs(v - 2 * (1 - Math.exp(-t / tau)))); });
+  console.log('RC waveform worst error (V)', worst.toExponential(2));
+  if (worst < 0.005) console.log('PASS RC waveform shape'); else { console.log('FAIL waveform error too large'); process.exitCode = 1; }
+}
