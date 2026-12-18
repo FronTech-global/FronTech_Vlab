@@ -136,3 +136,17 @@ function verify_google(string $credential): ?array {
   if (($t['email_verified'] ?? '') !== 'true' && ($t['email_verified'] ?? false) !== true) return null;
   return $t;
 }
+
+function storage_dir(string $sub): string {
+  $base = rtrim((string)cfg('storage_dir', __DIR__ . '/storage'), '/');
+  $dir = $base . '/' . trim($sub, '/');
+  if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) fail('storage', 500);
+  return $dir;
+}
+function send_file(string $rel, string $type): void {
+  $base = realpath(rtrim((string)cfg('storage_dir', __DIR__ . '/storage'), '/'));
+  $path = realpath($base . '/' . $rel);
+  if (!$base || !$path || strpos($path, $base . DIRECTORY_SEPARATOR) !== 0 || !is_file($path)) fail('not_found', 404);
+  header('Content-Type: ' . $type); header('Content-Length: ' . filesize($path)); header('Cache-Control: private, max-age=3600'); header('X-Content-Type-Options: nosniff');
+  readfile($path); exit;
+}

@@ -20,6 +20,21 @@ return [
 
   'timezone' => 'Asia/Dhaka',
 
-  // Store students' IP address hash with login attempts (for rate limiting)
-  'log_ip_hash' => true,
+  // Email for password resets. Create a mailbox in cPanel > Email Accounts (e.g. no-reply@frontech.global)
+  // and use its "Connect Devices" settings: usually the server name, port 465 (SSL), full address as user.
+  // Leave smtp_host empty to fall back to PHP mail().
+  'mail_from'      => 'no-reply@frontech.global',
+  'mail_from_name' => 'LabGhor',
+  'smtp_host'      => 'mail.frontech.global',
+  'smtp_port'      => 465,
+  'smtp_user'      => 'no-reply@frontech.global',
+  'smtp_pass'      => 'CHANGE-ME',
+
+  // Secret used by the deploy pipeline to run database migrations (at least 24 random characters).
+  // Put the same value in GitHub > Settings > Secrets > DEPLOY_KEY.
+  'deploy_key' => 'CHANGE-ME-TO-ANOTHER-LONG-RANDOM-STRING',
+
+  // Where camera snapshots and feedback screenshots are kept. Outside public_html is safest,
+  // e.g. '/home/CPANELUSER/labghor-storage'. The default is protected by .htaccess.
+  'storage_dir' => __DIR__ . '/storage',
 ];
