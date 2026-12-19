@@ -62,11 +62,19 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
+    env:
+      READY: ${{ secrets.FTP_SERVER != '' && secrets.SITE_URL != '' && secrets.DEPLOY_KEY != '' }}
     steps:
+      - name: Deploy settings present?
+        if: env.READY != 'true'
+        run: echo "::notice::Deploy skipped - add FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR, SITE_URL and DEPLOY_KEY in Settings > Secrets to turn it on."
       - uses: actions/checkout@v4
+        if: env.READY == 'true'
       - name: Build
+        if: env.READY == 'true'
         run: python3 tools/build.py
       - name: Upload to cPanel (only changed files)
+        if: env.READY == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -83,10 +91,12 @@ jobs:
             api/storage/proctor/**
             api/storage/feedback/**
       - name: Apply database migrations
+        if: env.READY == 'true'
         run: |
           code=$(curl -sS -o migrate.txt -w '%{http_code}' -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" "${{ secrets.SITE_URL }}/api/migrate.php")
           cat migrate.txt; echo; [ "$code" = "200" ]
       - name: Check the live site
+        if: env.READY == 'true'
         run: |
           curl -fsS "${{ secrets.SITE_URL }}/version.json"; echo
           curl -fsS "${{ secrets.SITE_URL }}/api/?a=me" | grep -q csrf && echo "API answers"
