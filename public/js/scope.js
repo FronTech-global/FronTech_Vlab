@@ -50,6 +50,8 @@
   }
 
   const fmt = (v, u) => VL.fmtSI(v, u, 3).replace(' ', '');
+  // a measurement smaller than a millionth of the signal's own size (or below 1 µV) is solver noise, shown as 0
+  const noise = st => Math.max(1e-6, 1e-6 * Math.max(Math.abs(st.max), Math.abs(st.min)));
   function draw(cv) {
     const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
     const w = cv.clientWidth * dpr, h = cv.clientHeight * dpr;
@@ -110,7 +112,7 @@
     // measurement bar
     if (S.measure) {
       ctx.textAlign = 'left'; ctx.font = `500 ${fs * 0.95}px "Geist Mono",monospace`; const yb = h - bar / 2; x = gx;
-      const m = (st, col, n) => { if (!st) return; ctx.fillStyle = col; const txt = `${n}: Vpp ${fmt(st.pp, 'V')}  Max ${fmt(st.max, 'V')}  Avg ${fmt(st.avg, 'V')}  RMS ${fmt(st.rms, 'V')}  f ${isFinite(st.f) ? fmt(st.f, 'Hz') : '--'}`; ctx.fillText(txt, x, yb); x += ctx.measureText(txt).width + 22 * dpr; };
+      const m = (st, col, n) => { if (!st) return; ctx.fillStyle = col; const z = noise(st), F = v => VL.fmtSI(v, 'V', 3, z).replace(' ', ''); const txt = `${n}: Vpp ${F(st.pp)}  Max ${F(st.max)}  Avg ${F(st.avg)}  RMS ${F(st.rms)}  f ${isFinite(st.f) && st.pp > z ? fmt(st.f, 'Hz') : '--'}`; ctx.fillText(txt, x, yb); x += ctx.measureText(txt).width + 22 * dpr; };
       if (S.onA) m(sa, COL.a, '1'); if (S.onB && x < w * 0.55) m(sb, COL.b, '2');
     }
   }
@@ -183,5 +185,5 @@
     syncUI();
   }
 
-  window.SCOPE = { S, push, clear, draw, autoset, TDIV, VDIV, stats, initUI, syncUI, COL };
+  window.SCOPE = { S, push, clear, draw, autoset, TDIV, VDIV, stats, initUI, syncUI, COL, noise };
 })();

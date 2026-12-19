@@ -71,8 +71,8 @@
     $('langbtn').onclick = () => { I18N.set(I18N.lang === 'bn' ? 'en' : 'bn'); window.LOG && LOG.ev('lang', { l: I18N.lang }); };
     $('savebtn').onclick = () => PORTAL.saveProject('circuit'); $('rsavebtn').onclick = () => PORTAL.saveProject('robot');
     document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
-    $('modal').addEventListener('click', e => { if (e.target.id === 'modal') e.currentTarget.hidden = true; });
-    window.addEventListener('keydown', e => { if (e.key === 'Escape') $('modal').hidden = true; });
+    $('modal').addEventListener('click', e => { if (e.target.id === 'modal' && !e.currentTarget.dataset.locked) e.currentTarget.hidden = true; });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').dataset.locked) $('modal').hidden = true; });
     window.addEventListener('langchange', () => { langLabel(); buildPalette(); App.setTool(App.tool, App.placeType); App.setRunning(App.running); App.renderProps(); });
     window.addEventListener('hashchange', route);
 

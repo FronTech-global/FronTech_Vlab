@@ -37,7 +37,17 @@
     e_short_password: ['পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে', 'Password must be at least 8 characters'], e_consent_required: ['চালিয়ে যেতে সম্মতি দিন', 'Please agree to continue'],
     e_bad_code: ['ক্লাস কোড পাওয়া যায়নি', 'Class code not found'], e_too_many: ['অনেকবার ভুল হয়েছে, ১৫ মিনিট পর চেষ্টা করুন', 'Too many attempts, try again in 15 minutes'],
     e_closed: ['জমার সময় শেষ', 'Submissions are closed'], e_already_submitted: ['আগেই জমা দেওয়া হয়েছে', 'Already submitted'], e_google_failed: ['Google লগইন যাচাই হয়নি', 'Google sign-in could not be verified'],
-    e_bad_email: ['ইমেইল ঠিক নেই', 'Invalid email'], e_csrf: ['সেশন শেষ হয়েছে, পেজ রিলোড করুন', 'Session expired, reload the page'], e_generic: ['কিছু একটা ভুল হয়েছে', 'Something went wrong']
+    e_bad_email: ['ইমেইল ঠিক নেই', 'Invalid email'], e_bad_token: ['লিংকটার মেয়াদ শেষ বা আগে ব্যবহার হয়েছে। আবার রিসেট চান।', 'This link has expired or was already used. Ask for a new one.'],
+    e_duration_required: ['লাইভ অ্যাসাইনমেন্টে সময়সীমা (মিনিট) দিতে হবে', 'A live assignment needs a time limit in minutes'], e_not_open_yet: ['এই অ্যাসাইনমেন্ট এখনো খোলেনি', 'This assignment has not opened yet'],
+    e_not_started: ['আগে পরীক্ষা শুরু করুন', 'Start the exam first'], e_ended: ['পরীক্ষা শেষ হয়ে গেছে', 'The exam has ended'],
+    pForgot: ['পাসওয়ার্ড ভুলে গেছেন?', 'Forgot your password?'], pForgotTitle: ['পাসওয়ার্ড রিসেট', 'Reset your password'],
+    pForgotNote: ['আপনার অ্যাকাউন্টের ইমেইল দিন। রিসেট লিংক পাঠানো হবে (৬০ মিনিট কাজ করবে)।', 'Enter your account email and we will send a reset link (valid for 60 minutes).'],
+    pSendLink: ['লিংক পাঠান', 'Send link'], pLinkSent: ['এই ইমেইলে অ্যাকাউন্ট থাকলে কয়েক মিনিটের মধ্যে রিসেট লিংক পৌঁছাবে। স্প্যাম ফোল্ডারও দেখুন।', 'If an account uses this email, a reset link will arrive within a few minutes. Check the spam folder too.'],
+    pNewPass: ['নতুন পাসওয়ার্ড', 'New password'], pSetPass: ['পাসওয়ার্ড সেট করুন', 'Set password'],
+    pDelivery: ['কীভাবে নেবেন', 'How it runs'], pDeadline: ['নির্দিষ্ট তারিখ পর্যন্ত খোলা', 'Open until a date'], pLiveD: ['লাইভ, সময় বাঁধা', 'Live, timed'],
+    pOpens: ['খুলবে', 'Opens'], pDuration: ['সময়সীমা (মিনিট, শুরু করার পর থেকে)', 'Time limit (minutes from start)'], pLeave: ['স্ক্রিন ছাড়লে', 'If a student leaves the screen'],
+    pLeaveTrack: ['শুধু রেকর্ড রাখুন', 'Record it only'], pLeaveEnd: ['এতবারের বেশি হলে পরীক্ষা শেষ', 'End the exam after this many'], pCamera: ['ক্যামেরা দিয়ে নজরদারি (রিমোট পরীক্ষা)', 'Camera proctoring (remote exams)'],
+    pFull: ['ফুলস্ক্রিনে চালাতে হবে', 'Require full screen'], pDays: ['দিন', 'days'], pTimed: ['মিনিট', 'min'], pCamBadge: ['ক্যামেরা', 'Camera'], pLiveBadge: ['লাইভ', 'Live'], pFeedbackAdmin: ['মতামত', 'Feedback'], e_csrf: ['সেশন শেষ হয়েছে, পেজ রিলোড করুন', 'Session expired, reload the page'], e_generic: ['কিছু একটা ভুল হয়েছে', 'Something went wrong']
   });
   const t = k => I18N.t(k), P = o => I18N.pick(o), $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +61,7 @@
   PT.renderUser = function () {
     const u = API.user, el = $('userbox'); if (!el) return;
     if (!API.online) { el.innerHTML = ''; return; }
-    el.innerHTML = u ? `<span class="uname">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}${esc(u.name)} · ${t(u.role === 'teacher' ? 'pTeacher' : u.role === 'admin' ? 'pTeacher' : 'pStudent')}</span><button class="lang" id="logoutbtn">${t('pLogout')}</button>`
+    el.innerHTML = u ? `<span class="uname">${u.avatar ? `<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}${esc(u.name)} · ${t(u.role === 'teacher' ? 'pTeacher' : u.role === 'admin' ? 'pTeacher' : 'pStudent')}</span>${u.role === 'admin' ? `<a class="lang" href="#admin-feedback">${t('pFeedbackAdmin')}</a>` : ''}<button class="lang" id="logoutbtn">${t('pLogout')}</button>`
       : `<button class="lang" id="loginbtn">${t('pLogin')}</button>`;
     const lo = $('logoutbtn'); if (lo) lo.onclick = async () => { LOG.ev('logout'); LOG.flush(); await API.post('logout').catch(() => {}); API.user = null; await API.init(); PT.renderUser(); go('login'); };
     const li = $('loginbtn'); if (li) li.onclick = () => go('login');
@@ -66,6 +76,10 @@
     let m;
     if (h === 'login' || h === 'register') { showView('portal', true); return renderAuth(h), true; }
     if (h === 'classroom' || h === 'home') { showView('portal', true); if (!API.user) return renderAuth('login'), true; if (API.needsRole) return renderRole(), true; return renderHome(), true; }
+    if (h === 'forgot') { showView('portal', true); return renderForgot(), true; }
+    if ((m = h.match(/^reset-([a-f0-9]{64})$/))) { showView('portal', true); return renderReset(m[1]), true; }
+    if ((m = h.match(/^monitor-(\d+)$/))) { showView('portal', true); if (!API.user) return renderAuth('login'), true; return EXAM.renderMonitor(+m[1]), true; }
+    if (h === 'admin-feedback') { showView('portal', true); if (!API.user) return renderAuth('login'), true; return FEEDBACK.renderAdmin(''), true; }
     if ((m = h.match(/^join-([a-z0-9]{5,10})$/))) { showView('portal', true); return renderJoin(m[1]), true; }
     if ((m = h.match(/^class-(\d+)$/))) { showView('portal', true); if (!API.user) return renderAuth('login'), true; return renderClass(+m[1]), true; }
     if ((m = h.match(/^grades-(\d+)$/))) { showView('portal', true); if (!API.user) return renderAuth('login'), true; return renderGrades(+m[1]), true; }
@@ -86,6 +100,7 @@
         ${which === 'register' ? roleFields() : ''}
         <p id="autherr" class="err" hidden></p>
         <button class="btn primary" type="submit">${which === 'register' ? t('pRegister') : t('pLogin')}</button>
+        ${which === 'login' ? `<a href="#forgot" class="small">${t('pForgot')}</a>` : ''}
       </form>
       <p class="muted small">${t('pGuestNote')} <a href="privacy.html" target="_blank" rel="noopener">${t('pPrivacy')}</a></p>
     </section>`;
@@ -107,6 +122,26 @@
       } });
       google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 300, locale: I18N.lang === 'bn' ? 'bn' : 'en' });
     });
+  }
+  function renderForgot() {
+    box().innerHTML = `<section class="auth card"><h2>${t('pForgotTitle')}</h2><p class="muted">${t('pForgotNote')}</p>
+      <form id="fgform" class="fields"><label>${t('pEmail')}<input id="fg_email" type="email" required autocomplete="email"></label><p id="fgmsg" class="small" hidden></p>
+      <button class="btn primary" type="submit">${t('pSendLink')}</button><a href="#login" class="small">← ${t('pLogin')}</a></form></section>`;
+    $('fgform').onsubmit = async ev => {
+      ev.preventDefault(); const msg = $('fgmsg'); msg.hidden = false; msg.className = 'small';
+      try { await API.post('forgot_password', { email: $('fg_email').value, lang: I18N.lang }); msg.textContent = t('pLinkSent'); ev.target.querySelector('button').disabled = true; }
+      catch (e) { msg.className = 'err'; msg.textContent = errText(e); }
+    };
+  }
+  function renderReset(token) {
+    box().innerHTML = `<section class="auth card"><h2>${t('pForgotTitle')}</h2>
+      <form id="rsform" class="fields"><label>${t('pNewPass')}<input id="rs_pass" type="password" required minlength="8" autocomplete="new-password" placeholder="${t('pPassHint')}"></label>
+      <p id="rserr" class="err" hidden></p><button class="btn primary" type="submit">${t('pSetPass')}</button></form></section>`;
+    $('rsform').onsubmit = async ev => {
+      ev.preventDefault();
+      try { const r = await API.post('reset_password', { token, password: $('rs_pass').value }); history.replaceState(null, '', '#classroom'); signedIn(r); }
+      catch (e) { $('rserr').hidden = false; $('rserr').textContent = errText(e); }
+    };
   }
   function roleFields() {
     return `<fieldset class="role"><legend>${t('pIam')}</legend>
@@ -156,7 +191,7 @@
         <div class="sechead"><h2>${t('pMyClasses')}</h2></div>${cards(d.learning, false)}
         <form id="joinform" class="card fields inline"><h3>${t('pJoin')}</h3><label>${t('pJoinCode')}<input id="j_code" required maxlength="10" autocapitalize="off" placeholder="abc23xy"></label><p id="joinerr" class="err" hidden></p><button class="btn primary" type="submit">${t('pJoinBtn')}</button></form>
       </section>
-      <aside><h2>${t('pMyWork')}</h2>${pr.projects.length ? `<ul class="plist">${pr.projects.map(p => `<li><button class="link" data-proj="${p.id}" data-kind="${p.kind}">${p.kind === 'robot' ? '🤖' : '⚡'} ${esc(p.title)}</button><span class="muted">${fmtDate(p.updated_at)}</span><button class="btn sm ghost" data-pdel="${p.id}" aria-label="${t('pDelete')}">✕</button></li>`).join('')}</ul>` : `<p class="muted">${t('pNoWork')}</p>`}</aside>
+      <aside><h2>${t('pMyWork')}</h2>${pr.projects.length ? `<ul class="plist">${pr.projects.map(p => `<li><button class="link" data-proj="${p.id}" data-kind="${p.kind}"><span class="tag">${p.kind === 'robot' ? t('tabRobot') : t('tabElec')}</span> ${esc(p.title)}</button><span class="muted">${fmtDate(p.updated_at)}</span><button class="btn sm ghost" data-pdel="${p.id}" aria-label="${t('pDelete')}">✕</button></li>`).join('')}</ul>` : `<p class="muted">${t('pNoWork')}</p>`}</aside>
     </div>`;
     const nc = $('newclass'); if (nc) nc.onsubmit = async ev => { ev.preventDefault(); const r = await API.post('class_create', { name: $('c_name').value, section: $('c_sec').value, subject: $('c_sub').value }); LOG.ev('class_create', { id: r.id }); go('class-' + r.id); };
     $('joinform').onsubmit = async ev => { ev.preventDefault(); try { const r = await API.post('class_join', { code: $('j_code').value.trim().toLowerCase() }); LOG.ev('class_join', { id: r.id }); go('class-' + r.id); } catch (e) { $('joinerr').textContent = errText(e); $('joinerr').hidden = false; } };
@@ -187,16 +222,25 @@
       <div class="ccols">
         <section><h2>${t('pAssignments')}</h2>
           ${d.assignments.length ? `<ul class="alist">${d.assignments.map(a => `<li class="${+a.closed ? 'closed' : ''}">
-            <div><b>${esc(a.title)}</b> <span class="tag ${a.mode === 'exam' ? 'exam' : ''}">${a.mode === 'exam' ? t('pExamBadge') : t('pPracticeBadge')}</span>${+a.closed ? ` <span class="tag">${t('pClosed')}</span>` : ''}
+            <div><b>${esc(a.title)}</b> <span class="tag ${a.mode === 'exam' ? 'exam' : ''}">${a.mode === 'exam' ? t('pExamBadge') : t('pPracticeBadge')}</span>${a.delivery === 'live' ? ` <span class="tag live">${t('pLiveBadge')}</span>` : ''}${a.duration_min ? ` <span class="tag">${a.duration_min} ${t('pTimed')}</span>` : ''}${a.camera === 'required' ? ` <span class="tag">${t('pCamBadge')}</span>` : ''}${+a.closed ? ` <span class="tag">${t('pClosed')}</span>` : ''}
             <span class="muted">${esc(expName(a))}${a.due_at ? ' · ' + t('pDue') + ' ' + fmtDate(a.due_at) : ''}</span>${a.instructions ? `<p class="small">${esc(a.instructions)}</p>` : ''}</div>
-            <div class="row wrap">${isT ? `<a class="btn sm primary" href="#grades-${a.id}">${t('pGrades')} (${a.submitted})</a><a class="btn sm" href="#asg-${a.id}">${t('pOpen')}</a>
+            <div class="row wrap">${isT ? `<a class="btn sm primary" href="#grades-${a.id}">${t('pGrades')} (${a.submitted})</a>${EXAM.needsSession(a) ? `<a class="btn sm" href="#monitor-${a.id}">${t('mOpenMonitor')}</a>` : ''}<a class="btn sm" href="#asg-${a.id}">${t('pOpen')}</a>
               <button class="btn sm" data-close="${a.id}" data-v="${+a.closed ? 0 : 1}">${+a.closed ? t('pReopen') : t('pClose')}</button><button class="btn sm ghost" data-del="${a.id}">${t('pDelete')}</button>`
               : `${status(a)}<a class="btn sm primary" href="#asg-${a.id}">${t('pOpen')}</a>`}</div></li>`).join('')}</ul>` : `<p class="muted">—</p>`}
           ${isT ? `<form id="newasg" class="card fields"><h3>${t('pNewAsg')}</h3>
             <label>${t('pTitle')}<input id="as_title" required placeholder="Lab 3: Half-wave rectifier"></label>
             <label>${t('pType')}<select id="as_exp">${EXP.list.map(e => `<option value="${e.id}">${P(e.title)}</option>`).join('')}<option value="robot">${t('pRobotType')}</option></select></label>
+            <fieldset class="role"><legend>${t('pDelivery')}</legend>
+              <label class="pill"><input type="radio" name="as_del" value="deadline" checked> ${t('pDeadline')}</label>
+              <label class="pill"><input type="radio" name="as_del" value="live"> ${t('pLiveD')}</label></fieldset>
             <label>${t('pMode')}<select id="as_mode"><option value="practice">${t('pPractice')}</option><option value="exam">${t('pExam')}</option></select></label>
-            <label>${t('pDue')}<input id="as_due" type="datetime-local"></label>
+            <div class="two"><label>${t('pOpens')}<input id="as_open" type="datetime-local"></label>
+              <label>${t('pDue')}<input id="as_due" type="datetime-local"><span class="row quick">${[3, 7, 10, 15].map(n => `<button type="button" class="btn sm ghost" data-days="${n}">+${n} ${t('pDays')}</button>`).join('')}</span></label></div>
+            <label>${t('pDuration')}<input id="as_dur" type="number" min="1" max="600" inputmode="numeric" placeholder="45"></label>
+            <div class="two"><label>${t('pLeave')}<select id="as_leave"><option value="track">${t('pLeaveTrack')}</option><option value="end">${t('pLeaveEnd')}</option></select></label>
+              <label>&nbsp;<input id="as_maxl" type="number" min="0" max="20" value="2" inputmode="numeric" aria-label="max leaves"></label></div>
+            <label class="check"><input type="checkbox" id="as_cam"> <span>${t('pCamera')}</span></label>
+            <label class="check"><input type="checkbox" id="as_full"> <span>${t('pFull')}</span></label>
             <label>${t('pInstructions')}<textarea id="as_ins" rows="3"></textarea></label>
             <button class="btn primary" type="submit">${t('pGive')}</button></form>` : ''}
         </section>
@@ -207,9 +251,16 @@
       $('regen').onclick = async () => { await API.post('class_update', { id, regen_code: 1 }); renderClass(id); };
       $('newasg').onsubmit = async ev => {
         ev.preventDefault(); const v = $('as_exp').value;
-        await API.post('assignment_create', { class_id: id, title: $('as_title').value, kind: v === 'robot' ? 'robot' : 'experiment', experiment_id: v === 'robot' ? null : v, mode: $('as_mode').value, due_at: $('as_due').value, instructions: $('as_ins').value });
+        const del = (document.querySelector('input[name=as_del]:checked') || {}).value;
+        try {
+          await API.post('assignment_create', { class_id: id, title: $('as_title').value, kind: v === 'robot' ? 'robot' : 'experiment', experiment_id: v === 'robot' ? null : v, mode: $('as_mode').value,
+            delivery: del, opens_at: $('as_open').value, due_at: $('as_due').value, duration_min: +$('as_dur').value || 0, leave_policy: $('as_leave').value, max_leaves: +$('as_maxl').value,
+            camera: $('as_cam').checked ? 'required' : 'off', fullscreen: $('as_full').checked ? 1 : 0, instructions: $('as_ins').value });
+        } catch (e) { toast(errText(e), true); return; }
         LOG.ev('assignment_create', { exp: v, mode: $('as_mode').value }); renderClass(id);
       };
+      box().querySelectorAll('[data-days]').forEach(b => b.onclick = () => { const d = new Date(Date.now() + b.dataset.days * 864e5); d.setHours(23, 59, 0, 0); const p = n => String(n).padStart(2, '0'); $('as_due').value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T23:59`; });
+      document.querySelectorAll('input[name=as_del]').forEach(r => r.onchange = () => { const live = r.value === 'live' && r.checked; if (live) { $('as_mode').value = 'exam'; if (!$('as_dur').value) $('as_dur').value = 45; } });
       box().querySelectorAll('[data-close]').forEach(b => b.onclick = async () => { await API.post('assignment_update', { id: +b.dataset.close, closed: +b.dataset.v }); renderClass(id); });
       box().querySelectorAll('[data-del]').forEach(b => b.onclick = () => confirmBox(t('pDelete') + '?', async () => { await API.post('assignment_update', { id: +b.dataset.del, delete: 1 }); renderClass(id); }));
       box().querySelectorAll('[data-rm]').forEach(b => b.onclick = () => confirmBox(t('pRemove') + '?', async () => { await API.post('member_remove', { class_id: id, user_id: +b.dataset.rm }); renderClass(id); }));
@@ -247,12 +298,14 @@
       EXP.renderPanel();
     }
     clearInterval(autosave);
-    if (!d.is_teacher && d.open && mine.status !== 'submitted' && mine.status !== 'graded') autosave = setInterval(() => PT.save(false, true), 30000);
+    const working = !d.is_teacher && d.open && mine.status !== 'submitted' && mine.status !== 'graded';
+    if (working) autosave = setInterval(() => PT.save(false, true), 30000);
+    if (working && EXAM.needsSession(a)) { EXAM.gate(a, mine); $('modal').dataset.locked = '1'; }
   }
-  PT.leaveAssignment = function () { clearInterval(autosave); autosave = null; PT.cur = null; LOG.ctx = {}; document.body.classList.remove('exam'); };
+  PT.leaveAssignment = function () { if (EXAM.active) { LOG.ev('exam_navigate_away'); EXAM.stop(); } clearInterval(autosave); autosave = null; PT.cur = null; LOG.ctx = {}; document.body.classList.remove('exam'); };
   LOG.onHidden = () => { if (PT.cur && PT.cur.exam) { tabSwitches++; LOG.ev('exam_tab_switch', { n: tabSwitches }); } };
 
-  PT.save = async function (final, quiet) {
+  PT.save = async function (final, quiet, reason) {
     const c = PT.cur; if (!c) return;
     const a = c.a; let body;
     if (a.kind === 'robot') {
@@ -262,6 +315,7 @@
       const x = EXP.cur; const g = EXP.grade(x.e, x.p, x.values);
       body = { assignment_id: +a.id, values: x.values, circuit: App.circ, attempts: x.attempts, client_score: g._score, tab_switches: tabSwitches, final };
     }
+    if (reason) body.reason = reason;
     try {
       await API.post('submit', body); tabSwitches = 0;
       LOG.ev(final ? 'submit' : 'autosave', final ? { values: body.values, attempts: body.attempts } : undefined);
@@ -270,7 +324,10 @@
       if (a.kind !== 'robot') EXP.renderPanel(); else renderRobotBar();
     } catch (e) { if (!quiet) toast(errText(e), true); }
   };
-  PT.submitFinal = function () { if (PT.cur && PT.cur.a.mode === 'exam') confirmBox(t('pSubmitConfirm'), () => PT.save(true)); else PT.save(true); };
+  PT.submitFinal = function () {
+    const done = () => { if (EXAM.active) EXAM.stop(); };
+    if (PT.cur && PT.cur.a.mode === 'exam') confirmBox(t('pSubmitConfirm'), () => PT.save(true).then(done)); else PT.save(true).then(done);
+  };
 
   function renderRobotBar() {
     const bar = $('rasg'), c = PT.cur; if (!bar) return;

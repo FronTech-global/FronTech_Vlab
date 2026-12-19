@@ -417,11 +417,14 @@
     if (!m) return NaN;
     return parseFloat(m[1]) * (PFX[m[2]] || 1);
   }
-  function fmtSI(v, unit = '', digits = 3) {
+  // zero: magnitudes below this are numerical noise of the solver (gmin, round-off) and are shown as 0
+  function fmtSI(v, unit = '', digits = 3, zero = 0) {
     if (!isFinite(v)) return '—';
     const a = Math.abs(v);
+    if (a < zero) return '0 ' + unit;
     const tbl = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p']];
     if (a === 0) return '0 ' + unit;
+    if (unit === 'V' && a < 1e-12 || unit === 'A' && a < 1e-15) return '0 ' + unit;
     for (const [f, p] of tbl) if (a >= f * 0.9995) return +(v / f).toPrecision(digits) + ' ' + p + unit;
     return v.toExponential(2) + ' ' + unit;
   }

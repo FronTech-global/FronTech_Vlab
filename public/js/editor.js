@@ -446,7 +446,8 @@
 
   function updateScopeReadout() {
     const L = SCOPE.S.last, box = $('scoperead'); if (!box) return;
-    const f = (s, col, name) => s ? `<div class="sr"><i style="background:${col}"></i><b>${name}</b> ${t('vmax')} ${VL.fmtSI(s.max, 'V')} · ${t('vmin')} ${VL.fmtSI(s.min, 'V')} · Vpp ${VL.fmtSI(s.pp, 'V')} · ${t('vavg')} ${VL.fmtSI(s.avg, 'V')} · RMS ${VL.fmtSI(s.rms, 'V')} · ${t('freq')} ${isFinite(s.f) ? VL.fmtSI(s.f, 'Hz') : '—'}</div>` : '';
+    const f = (s, col, name) => { if (!s) return ''; const z = SCOPE.noise(s), F = v => VL.fmtSI(v, 'V', 3, z);
+      return `<div class="sr"><i style="background:${col}"></i><b>${name}</b> ${t('vmax')} ${F(s.max)} · ${t('vmin')} ${F(s.min)} · Vpp ${F(s.pp)} · ${t('vavg')} ${F(s.avg)} · RMS ${F(s.rms)} · ${t('freq')} ${isFinite(s.f) && s.pp > z ? VL.fmtSI(s.f, 'Hz') : '—'}</div>`; };
     box.innerHTML = L ? f(L.a, SCOPE.COL.a, 'A') + f(L.b, SCOPE.COL.b, 'B') : `<div class="sr muted">${t('d_noprobe')}</div>`;
   }
 

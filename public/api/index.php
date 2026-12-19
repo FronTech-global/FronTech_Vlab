@@ -262,7 +262,9 @@ case 'submit': {
   $final = (bool)in('final');
   $cur = one('SELECT status FROM submissions WHERE assignment_id = ? AND user_id = ?', [$x['id'], $u['id']]);
   $open = !$x['closed'] && (!$x['due_at'] || strtotime($x['due_at']) + 30 > time());
-  $ex = one('SELECT exam_deadline, ended_reason FROM submissions WHERE assignment_id = ? AND user_id = ?', [$x['id'], $u['id']]);
+  $ex = one('SELECT exam_deadline, ended_reason, exam_started_at FROM submissions WHERE assignment_id = ? AND user_id = ?', [$x['id'], $u['id']]);
+  $session = $x['mode'] === 'exam' || $x['delivery'] === 'live' || $x['duration_min'];
+  if ($session && (!$ex || !$ex['exam_started_at'])) fail('not_started', 409);
   if ($ex && $ex['exam_deadline'] && strtotime($ex['exam_deadline']) + 30 < time()) $open = false; // 30 s grace for the automatic submission
   if ($ex && $ex['ended_reason'] && $x['mode'] === 'exam' && !$final) fail('ended', 409);
   if (!$open) fail('closed', 409);
@@ -410,7 +412,7 @@ case 'monitor': { // teacher's live view of a running assignment
   $x = one('SELECT * FROM assignments WHERE id = ?', [(int)in('assignment_id')]); if (!$x) fail('not_found', 404);
   $c = class_for_teacher((int)$x['class_id'], $u);
   $rows = all("SELECT u.id AS user_id, u.name, u.student_no, s.status, s.live_state, s.leave_count, s.snapshot_count, s.ended_reason,
-               s.exam_started_at, s.exam_deadline, TIMESTAMPDIFF(SECOND, s.last_seen_at, NOW()) AS seen_ago,
+               s.exam_started_at, s.exam_deadline, UNIX_TIMESTAMP(s.exam_deadline) * 1000 AS deadline_ms, TIMESTAMPDIFF(SECOND, s.last_seen_at, NOW()) AS seen_ago,
                (SELECT id FROM proctor_snapshots p WHERE p.assignment_id = ? AND p.user_id = u.id ORDER BY p.id DESC LIMIT 1) AS last_snapshot
                FROM class_members m JOIN users u ON u.id = m.user_id
                LEFT JOIN submissions s ON s.user_id = u.id AND s.assignment_id = ?

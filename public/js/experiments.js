@@ -258,7 +258,7 @@
   };
 
   // ---------- modals ----------
-  function modal(html) { const m = $('modal'); m.querySelector('.mbody').innerHTML = html; m.hidden = false; m.querySelector('.mbody').scrollTop = 0; return m; }
+  function modal(html) { const m = $('modal'); delete m.dataset.locked; m.querySelector('.mbody').innerHTML = html; m.hidden = false; m.querySelector('.mbody').scrollTop = 0; return m; }
   X.modal = modal;
   function showSubmit() {
     const code = X.makeCode();

@@ -23,7 +23,7 @@ async def main():
         print('join link', link)
         # practice e3, exam e6, robot task
         async def asg(title, exp, mode):
-            await T.fill('#as_title', title); await T.select_option('#as_exp', exp); await T.select_option('#as_mode', mode); await T.click('#newasg button'); await T.wait_for_timeout(600)
+            await T.fill('#as_title', title); await T.select_option('#as_exp', exp); await T.select_option('#as_mode', mode); await T.click('#newasg button[type=submit]'); await T.wait_for_timeout(600)
         await asg('Lab 3: Half-wave rectifier','e3','practice')
         await asg('Quiz: Inverting amplifier','e6','exam')
         await asg('Line follower lap','robot','practice')
