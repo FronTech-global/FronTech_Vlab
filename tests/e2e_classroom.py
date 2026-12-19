@@ -1,9 +1,10 @@
-import asyncio, json, re
+import asyncio, json, re, sys, time
+U=str(int(time.time()))
 from playwright.async_api import async_playwright
-B='http://127.0.0.1:8099/'
+B=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8099/').rstrip('/')+'/'
 async def main():
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        br = await p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'))
         errs=[]
         async def newpage():
             ctx = await br.new_context(viewport={'width':1440,'height':900})
@@ -13,12 +14,12 @@ async def main():
             return pg
         T = await newpage()
         await T.goto(B+'#register'); await T.wait_for_timeout(800)
-        await T.fill('#a_name','Dr. Karim'); await T.fill('#a_email','karim@uni.edu'); await T.fill('#a_pass','teach1234')
+        await T.fill('#a_name','Dr. Karim'); await T.fill('#a_email',f'karim{U}@uni.edu'); await T.fill('#a_pass','teach1234')
         await T.check('input[name=a_role][value=teacher]'); await T.fill('#a_inst','BUET'); await T.check('#a_consent')
         await T.click('#authform button[type=submit]'); await T.wait_for_timeout(800)
         print('teacher at', T.url)
         await T.fill('#c_name','EEE 2104 Electronics Lab'); await T.fill('#c_sec','A'); await T.click('#newclass button'); await T.wait_for_timeout(800)
-        print('class page', T.url)
+        print('class page', T.url); T_class = T.url.split('#class-')[1]
         link = await T.input_value('.joinbox input')
         print('join link', link)
         # practice e3, exam e6, robot task
@@ -32,7 +33,7 @@ async def main():
         print('assignment ids', ids)
         # students
         S=[]
-        for i,(nm,em,sid) in enumerate([('Rahim Uddin','rahim@st.edu','2021-1-60-001'),('Fatema Akter','fatema@st.edu','2021-1-60-002')]):
+        for i,(nm,em,sid) in enumerate([('Rahim Uddin',f'rahim{U}@st.edu','2021-1-60-001'),('Fatema Akter',f'fatema{U}@st.edu','2021-1-60-002')]):
             s = await newpage()
             await s.goto(link); await s.wait_for_timeout(800)
             await s.click('#jr'); await s.wait_for_timeout(300)
@@ -56,6 +57,7 @@ async def main():
         await s.screenshot(path='/tmp/e_practice.png')
         # exam
         await s.goto(B+f'#asg-{e6}'); await s.wait_for_timeout(1500)
+        print('exam start screen:', await s.locator('#xgo').count()); await s.click('#xgo'); await s.wait_for_timeout(1200)
         print('exam: check button?', await s.locator('#expcheck').count(), 'steps?', await s.locator('.steps').count(), 'diagbtn visible', await s.locator('#diagbtn').is_visible(), 'examnote', await s.locator('.examnote').count())
         await s.evaluate("App.setRunning(true)"); await s.wait_for_timeout(2000)
         a = json.loads(await s.evaluate("JSON.stringify(SCOPE.S.last.a)"))
@@ -85,11 +87,13 @@ async def main():
         await T.locator('tr[data-u] .fb').first.fill('Good work'); await T.click('#gsave'); await T.wait_for_timeout(600)
         await T.screenshot(path='/tmp/e_grades.png', full_page=True)
         # student sees score
-        await S[0].goto(B+'#class-1'); await S[0].wait_for_timeout(1000)
+        await S[0].goto(B+'#class-'+T_class); await S[0].wait_for_timeout(1000)
         print('student view:', (await S[0].locator('.alist').inner_text()).replace('\n',' | ')[:300])
         await S[0].screenshot(path='/tmp/e_student_after.png', full_page=True)
         # English UI + home
         await T.click('#langbtn'); await T.goto(B+'#classroom'); await T.wait_for_timeout(800); await T.screenshot(path='/tmp/e_home_en.png', full_page=True)
-        print('\n'.join(errs[:15]))
+        errs[:] = [e for e in errs if 'googleapis' not in e]
+        print('page errors:', len(errs)); print('\n'.join(errs[:15]))
+        if errs: sys.exit(1)
         await br.close()
 asyncio.run(main())

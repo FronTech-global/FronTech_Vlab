@@ -1,6 +1,6 @@
 # LabGhor
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 
 # Always use HTTPS
 RewriteEngine On

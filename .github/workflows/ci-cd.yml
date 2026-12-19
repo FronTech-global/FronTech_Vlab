@@ -1,0 +1,92 @@
+# Every push and pull request: run all tests.
+# A push to main that passes: build and upload to cPanel over FTPS, then apply database migrations.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: lgtest
+          MARIADB_USER: vlab
+          MARIADB_PASSWORD: vlabpass
+          MARIADB_ROOT_PASSWORD: rootpass
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: lgtest
+      DB_USER: vlab
+      DB_PASS: vlabpass
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql, mbstring, openssl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: pip install requests aiosmtpd playwright==1.49.1
+      - name: Run all tests
+        run: bash tests/run.sh
+      - name: Keep screenshots of the browser tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/ui/
+          if-no-files-found: ignore
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 tools/build.py
+      - name: Upload to cPanel (only changed files)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            api/config.php
+            api/storage/proctor/**
+            api/storage/feedback/**
+      - name: Apply database migrations
+        run: |
+          code=$(curl -sS -o migrate.txt -w '%{http_code}' -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" "${{ secrets.SITE_URL }}/api/migrate.php")
+          cat migrate.txt; echo; [ "$code" = "200" ]
+      - name: Check the live site
+        run: |
+          curl -fsS "${{ secrets.SITE_URL }}/version.json"; echo
+          curl -fsS "${{ secrets.SITE_URL }}/api/?a=me" | grep -q csrf && echo "API answers"

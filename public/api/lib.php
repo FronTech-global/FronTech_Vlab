@@ -48,6 +48,10 @@ function start_session(): void {
   session_name('lgsid');
   session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
   ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
+  // cPanel's own cleanup empties the shared session folder after about 24 minutes, whatever the app asks.
+  // Keeping sessions in our storage folder makes the 30 days real; PHP's own collector then removes old ones.
+  $sdir = rtrim((string)cfg('storage_dir', __DIR__ . '/storage'), '/') . '/sessions';
+  if (is_dir($sdir) || @mkdir($sdir, 0700, true)) { session_save_path($sdir); ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '1000'); }
   session_start();
   if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }

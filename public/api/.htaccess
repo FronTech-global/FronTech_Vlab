@@ -1,4 +1,5 @@
 # Only index.php and export.php may be called from the web
+DirectoryIndex index.php
 <FilesMatch "\.(sql|md|sample\.php)$|^(config|lib)\.php$">
   Require all denied
 </FilesMatch>

@@ -8,7 +8,7 @@ async def main():
     import os; os.makedirs(OUT, exist_ok=True)
     errs = []; u = str(int(time.time()))
     async with async_playwright() as p:
-        br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
+        br = await p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
         async def page():
             ctx = await br.new_context(viewport={'width': 1366, 'height': 860}, permissions=['camera'])
             pg = await ctx.new_page()
@@ -69,4 +69,5 @@ async def main():
         await br.close()
     errs[:] = [e for e in errs if 'fonts.googleapis' not in e and 'cssRules' not in e and 'remote css' not in e and 'remote stylesheet' not in e]
     print('\nerrors:', len(errs)); [print(' ', e[:200]) for e in errs[:15]]
+    if errs: sys.exit(1)
 asyncio.run(main())
